@@ -56,10 +56,17 @@ export default function KitCatalogScreen({ t, favorites, onOpenKit }) {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const { kits, isLoading, error, refetch } = useBestSellingKits();
   const { categories } = useCategories();
-  const colorOptions = useMemo(
-    () => [...new Set(kits.flatMap((kit) => String(kit.colorsLabel || '').split(/[;,/|·]+/).map((part) => part.trim()).filter(Boolean)))].sort((a, b) => a.localeCompare(b)),
-    [kits],
-  );
+  const colorOptions = useMemo(() => {
+    // Case-insensitive dedup: "Qizil" va "qizil" — bitta; birinchi uchragani qoladi
+    const seen = new Map(); // lowercase → original
+    kits.flatMap((kit) =>
+      String(kit.colorsLabel || '').split(/[;,/|·]+/).map((part) => part.trim()).filter(Boolean),
+    ).forEach((val) => {
+      const key = val.toLowerCase();
+      if (!seen.has(key)) seen.set(key, val);
+    });
+    return [...seen.values()].sort((a, b) => a.localeCompare(b));
+  }, [kits]);
   const activeFilterCount = Number(filter !== 'all') + Number(season !== 'all') + Number(colorFilter !== 'all') + Number(sort !== 'popular');
 
   // Liga chiplari — faqat klublar formasi bor kategoriyalar (terma jamoalar bitta "Terma jamoalar" chipida)
@@ -225,6 +232,9 @@ export default function KitCatalogScreen({ t, favorites, onOpenKit }) {
       <Modal visible={filtersOpen} transparent animationType="slide" onRequestClose={() => setFiltersOpen(false)}>
         <Pressable style={styles.filterBackdrop} onPress={() => setFiltersOpen(false)}>
           <Pressable style={styles.filterSheet} onPress={(event) => event.stopPropagation()}>
+            {/* Handle bar */}
+            <View style={styles.handleBar} />
+
             <View style={styles.filterHeader}>
               <Text style={styles.filterTitle}>{t('kitFilter')}</Text>
               <Pressable onPress={() => setFiltersOpen(false)} hitSlop={10} accessibilityLabel={t('cancel')}>
@@ -233,7 +243,13 @@ export default function KitCatalogScreen({ t, favorites, onOpenKit }) {
             </View>
 
             <Text style={styles.filterSectionTitle}>{t('filterColor')}</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterChoices}>
+            <ScrollView
+              style={styles.filterChoicesScroll}
+              contentContainerStyle={styles.filterChoicesWrap}
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              nestedScrollEnabled
+            >
               {[{ value: 'all', label: t('kitColorAny') }, ...colorOptions.map((value) => ({ value, label: value }))].map((option) => {
                 const selected = colorFilter === option.value;
                 return (
@@ -377,28 +393,38 @@ const styles = themedStyles(() => ({
   filterBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.55)' },
   filterSheet: {
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
+    paddingTop: spacing.sm,
     paddingBottom: spacing.xxl,
-    maxHeight: '78%',
+    maxHeight: '80%',
     borderTopLeftRadius: radii.xl,
     borderTopRightRadius: radii.xl,
     backgroundColor: colors.background,
     borderWidth: 1,
     borderColor: colors.border,
   },
+  handleBar: {
+    alignSelf: 'center',
+    width: 40,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: colors.border,
+    marginBottom: spacing.md,
+    marginTop: spacing.xs,
+  },
   filterHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.lg },
   filterTitle: { color: colors.text, fontSize: 20, fontFamily: fonts.bodySemi, fontWeight: '900' },
   filterSectionTitle: { color: colors.textSecondary, fontSize: 12, fontWeight: '900', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: spacing.sm },
-  filterChoices: { gap: spacing.sm, paddingBottom: spacing.lg },
+  filterChoicesScroll: { maxHeight: 160 },
+  filterChoicesWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.lg },
   filterChoice: { paddingHorizontal: spacing.md, paddingVertical: 10, borderRadius: radii.round, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   filterChoiceActive: { backgroundColor: colors.accent, borderColor: colors.accent },
-  filterChoiceText: { color: colors.textSecondary, fontSize: 13, fontWeight: '700' },
-  filterChoiceTextActive: { color: colors.primaryDark, fontWeight: '900' },
-  sortChoices: { flexDirection: 'row', gap: spacing.sm },
+  filterChoiceText: { color: colors.textSecondary, fontSize: 13, fontWeight: '700', fontFamily: fonts.bodySemi },
+  filterChoiceTextActive: { color: colors.primaryDark, fontWeight: '900', fontSize: 13 },
+  sortChoices: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.xl },
   sortChoice: { flex: 1, minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: spacing.sm, borderRadius: radii.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  filterFooter: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.xl },
-  clearFiltersButton: { flex: 1, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radii.md, borderWidth: 1, borderColor: colors.border },
+  filterFooter: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
+  clearFiltersButton: { flex: 1, height: 50, alignItems: 'center', justifyContent: 'center', borderRadius: radii.md, borderWidth: 1, borderColor: colors.border },
   clearFiltersText: { color: colors.textSecondary, fontSize: 14, fontWeight: '800' },
-  applyFiltersButton: { flex: 1, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radii.md, backgroundColor: colors.accent },
+  applyFiltersButton: { flex: 2, height: 50, alignItems: 'center', justifyContent: 'center', borderRadius: radii.md, backgroundColor: colors.accent },
   applyFiltersText: { color: colors.primaryDark, fontSize: 14, fontWeight: '900' },
 }));
