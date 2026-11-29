@@ -73,3 +73,10 @@ web-build/
 
 # Vite cache
 .vite/
+
+# Node.js crash reports
+report.*.json
+
+# Google Play / EAS submit kaliti — hech qachon commit qilinmaydi
+google-play-service-account*.json
+*service-account*.json

@@ -4,8 +4,8 @@ export default function en({ rules, general }) {
   const company = general.companyName || 'Formo';
   const days = `${rules.productionDaysMin}–${rules.productionDaysMax}`;
   const payment = rules.allowCash
-    ? 'from the Formo balance or in cash to the courier on delivery'
-    : 'from the Formo balance';
+    ? 'by bank card transfer (an operator calls with the payment details) or in cash to the courier on delivery'
+    : 'by bank card transfer (an operator calls with the payment details)';
 
   return {
     offer: {
@@ -55,8 +55,8 @@ export default function en({ rules, general }) {
           title: '6. Cancelling an order',
           items: [
             'The Buyer can cancel an order in the app until the Seller accepts it (status “Sent”).',
-            'After the order is accepted (status “Accepted”), the kit is made individually for the Buyer, so it can no longer be cancelled. This applies to both cash and balance payments.',
-            'For a cancelled order, the amount paid from the balance is fully returned to the Formo balance.',
+            'After the order is accepted (status “Accepted”), the kit is made individually for the Buyer, so it can no longer be cancelled. This applies regardless of the payment method.',
+            'For a cancelled order, any amount paid in advance is fully refunded to the Buyer.',
             'If a Buyer repeatedly refuses to accept finished cash-on-delivery orders without reason, the Seller may restrict cash payment for that Buyer.',
           ],
         },
@@ -96,7 +96,7 @@ export default function en({ rules, general }) {
             'Phone number and Telegram ID — to sign in (the code is sent by the Telegram bot) and for order notifications.',
             'Name, gender, age, height and weight — to suggest the right size and process the order.',
             'Delivery addresses and the map point. Location access is used only while you pick an address on the map and is never tracked in the background.',
-            'Order history, balance transactions and payment receipt photos.',
+            'Order history and payment status. A profile photo — only if you upload one.',
           ],
         },
         {
@@ -127,7 +127,7 @@ export default function en({ rules, general }) {
           title: '5. Your rights',
           items: [
             'View and change your profile data in the app at any time.',
-            'Ask for your account and personal data to be deleted using the contacts below. Data the law requires us to keep (such as payment records) is kept for the required period.',
+            'Delete your account with the “Delete account” button in the app’s Profile details section, or by contacting us using the details below. Your profile, addresses, cart, photo, Telegram link and sessions are deleted. Data the law requires us to keep (such as payment records) is kept for the required period.',
             'Turn off Telegram bot messages by stopping the bot.',
           ],
         },

@@ -15,6 +15,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
+      // Faqat biz imzolaydigan algoritm — "alg" almashtirish hujumlariga yo'l qo'yilmaydi
+      algorithms: ['HS256'],
       secretOrKey: config.getOrThrow<string>('JWT_ACCESS_SECRET'),
     });
   }

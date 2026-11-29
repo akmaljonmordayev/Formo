@@ -519,17 +519,24 @@ describe('Katalog, savat va buyurtma (e2e)', () => {
       addressId,
       deliveryDate: tomorrow(),
       deliverySlot: '10:00-14:00',
-      paymentMethod: 'CLICK',
+      paymentMethod: 'CARD',
       promocode: 'FORMO10',
       comment: 'Domofon ishlamaydi',
       ...overrides,
     });
+
+    // Yangi buyurtmalar faqat karta yoki naqd. Ilova yangilanishidan oldin Click/Payme bilan berilgan buyurtmalar esa
+    // hamon to'lov kutadi (PENDING_PAYMENT): to'lanadi, usuli almashtiriladi, muddati o'tsa bekor bo'ladi
+    const asLegacyOnline = (id: number, paymentMethod: 'CLICK' | 'PAYME' = 'CLICK', expiresAt = new Date(Date.now() + 30 * 60_000)) =>
+      prisma.order.update({ where: { id }, data: { status: 'PENDING_PAYMENT', paymentMethod, paymentExpiresAt: expiresAt } });
 
     it("noto'g'ri sana, slot, manzil — rad etiladi; savat o'zgarmaydi", async () => {
       await as(user).post('/api/orders/checkout', checkoutBody({ deliveryDate: todayLocal() })).expect(400);
       await as(user).post('/api/orders/checkout', checkoutBody({ deliveryDate: addDays(todayLocal(), 30) })).expect(400);
       await as(user).post('/api/orders/checkout', checkoutBody({ deliverySlot: '07:00-08:00' })).expect(400);
       await as(user).post('/api/orders/checkout', checkoutBody({ paymentMethod: 'BITCOIN' })).expect(400);
+      await as(user).post('/api/orders/checkout', checkoutBody({ paymentMethod: 'CLICK' })).expect(400);
+      await as(user).post('/api/orders/checkout', checkoutBody({ paymentMethod: 'PAYME' })).expect(400);
       await as(other).post('/api/orders/checkout', checkoutBody()).expect(404);
       await as(user).post('/api/orders/checkout', checkoutBody({ promocode: 'BIG' })).expect(400);
       const cart = await as(user).get('/api/cart').expect(200);
@@ -541,30 +548,36 @@ describe('Katalog, savat va buyurtma (e2e)', () => {
       await as(other).post('/api/orders/checkout', checkoutBody({ addressId: addr.body.id })).expect(400);
     });
 
-    it('Click bilan buyurtma: to‘lov kutilmoqda, narx serverda hisoblanadi, savat tozalanadi', async () => {
+    it('karta bilan buyurtma: darhol admin navbatiga, narx serverda hisoblanadi, savat tozalanadi', async () => {
       const res = await as(user).post('/api/orders/checkout', checkoutBody()).expect(201);
       orderId = res.body.id;
       expect(res.body.code).toBe(`FRM-${String(orderId).padStart(6, '0')}`);
       expect(res.body).toMatchObject({
-        status: 'PENDING_PAYMENT',
-        paymentMethod: 'CLICK',
+        status: 'NEW',
+        paymentMethod: 'CARD',
         paymentStatus: 'PENDING',
         summary: { subtotal: 378000, discount: 37800, delivery: 15000, total: 355200 },
         promocode: 'FORMO10',
         itemsCount: 2,
         delivery: { date: tomorrow(), slot: '10:00-14:00', label: 'ertaga, 10:00-14:00', address: 'Yunusobod, Amir Temur 108, 45-xonadon' },
         comment: 'Domofon ishlamaydi',
-        payment: { method: 'CLICK', amount: 355200, required: true, demo: true },
+        payment: { method: 'CARD', amount: 355200, required: false, expiresAt: null, demo: false },
       });
       expect(res.body.items).toEqual([
         expect.objectContaining({ clubName: 'Real Madrid', kitLabel: 'Uy', printName: 'AZIZ', quantity: 2, unitPrice: 189000, totalPrice: 378000 }),
       ]);
-      const expiresIn = new Date(res.body.payment.expiresAt).getTime() - Date.now();
-      expect(expiresIn).toBeGreaterThan(29 * 60 * 1000);
-      expect(expiresIn).toBeLessThanOrEqual(30 * 60 * 1000);
 
       expect((await as(user).get('/api/cart').expect(200)).body.items).toEqual([]);
       expect((await prisma.promocode.findUniqueOrThrow({ where: { code: 'FORMO10' } })).usedCount).toBe(1);
+    });
+
+    it('eski Click buyurtmasi to‘lov kutadi: 30 daqiqalik muddat, demo tasdiqlash', async () => {
+      await asLegacyOnline(orderId);
+      const res = await as(user).get(`/api/orders/${orderId}`).expect(200);
+      expect(res.body).toMatchObject({ status: 'PENDING_PAYMENT', payment: { method: 'CLICK', amount: 355200, required: true, demo: true } });
+      const expiresIn = new Date(res.body.payment.expiresAt).getTime() - Date.now();
+      expect(expiresIn).toBeGreaterThan(29 * 60 * 1000);
+      expect(expiresIn).toBeLessThanOrEqual(30 * 60 * 1000);
     });
 
     it('buyurtmalarim va faol buyurtma', async () => {
@@ -650,23 +663,23 @@ describe('Katalog, savat va buyurtma (e2e)', () => {
       await as(admin).patch(`/api/admin/orders/${res.body.id}/status`, { status: 'CANCELLED' }).expect(200);
     });
 
-    it("\"Boshqa usulni tanlash\": Click → Naqd darhol operatorga tushadi", async () => {
+    it("\"Boshqa usulni tanlash\": eski Payme buyurtmasi → Naqd darhol operatorga tushadi", async () => {
       await as(user).post('/api/cart/items', { kitId: awayKit, shirtSize: 'S' }).expect(201);
-      const res = await as(user).post('/api/orders/checkout', checkoutBody({ paymentMethod: 'PAYME', promocode: undefined })).expect(201);
-      expect(res.body.status).toBe('PENDING_PAYMENT');
+      const res = await as(user).post('/api/orders/checkout', checkoutBody({ paymentMethod: 'CASH', promocode: undefined })).expect(201);
+      await asLegacyOnline(res.body.id, 'PAYME');
       const changed = await as(user).patch(`/api/orders/${res.body.id}/payment-method`, { paymentMethod: 'CASH' }).expect(200);
       expect(changed.body).toMatchObject({ status: 'NEW', paymentMethod: 'CASH', paymentExpiresAt: null });
     });
 
-    it("\"Boshqa usulni tanlash\": shahardan tashqari (pochta) buyurtma Click → Naqdga o'tmaydi", async () => {
+    it("\"Boshqa usulni tanlash\": shahardan tashqari (pochta) eski Click buyurtmasi Naqdga o'tmaydi", async () => {
       await as(user).post('/api/cart/items', { kitId: awayKit, shirtSize: 'S' }).expect(201);
       const far = await as(user)
         .post('/api/addresses', { label: 'Dacha', address: 'Chirchiq, Amir Temur 5', latitude: 41.4689, longitude: 69.5822 })
         .expect(201);
       const res = await as(user)
-        .post('/api/orders/checkout', checkoutBody({ addressId: far.body.id, paymentMethod: 'CLICK', promocode: undefined }))
+        .post('/api/orders/checkout', checkoutBody({ addressId: far.body.id, paymentMethod: 'CARD', promocode: undefined }))
         .expect(201);
-      expect(res.body.status).toBe('PENDING_PAYMENT');
+      await asLegacyOnline(res.body.id);
       const denied = await as(user).patch(`/api/orders/${res.body.id}/payment-method`, { paymentMethod: 'CASH' }).expect(400);
       expect(denied.body.message).toMatch(/Toshkent shahri/);
       const order = await as(user).get(`/api/orders/${res.body.id}`).expect(200);
@@ -716,10 +729,11 @@ describe('Katalog, savat va buyurtma (e2e)', () => {
       await as(user).delete(`/api/addresses/${far.body.id}`).expect(200);
     });
 
-    it("to'landi faqat kartadan to'lov buyurtmasiga; Click → Karta darhol adminga tushadi", async () => {
+    it("to'landi faqat kartadan to'lov buyurtmasiga; eski Click buyurtmasi → Karta darhol adminga tushadi", async () => {
       await as(user).post('/api/cart/items', { kitId: awayKit, shirtSize: 'S' }).expect(201);
-      const res = await as(user).post('/api/orders/checkout', checkoutBody({ paymentMethod: 'CLICK', promocode: undefined })).expect(201);
-      expect(res.body.status).toBe('PENDING_PAYMENT');
+      const res = await as(user).post('/api/orders/checkout', checkoutBody({ paymentMethod: 'CASH', promocode: undefined })).expect(201);
+      await as(admin).post(`/api/admin/orders/${res.body.id}/card-paid`).expect(409);
+      await asLegacyOnline(res.body.id);
       await as(admin).post(`/api/admin/orders/${res.body.id}/card-paid`).expect(409);
       const changed = await as(user).patch(`/api/orders/${res.body.id}/payment-method`, { paymentMethod: 'CARD' }).expect(200);
       expect(changed.body).toMatchObject({ status: 'NEW', paymentMethod: 'CARD', paymentStatus: 'PENDING', paymentExpiresAt: null });
@@ -778,11 +792,11 @@ describe('Katalog, savat va buyurtma (e2e)', () => {
       }
     });
 
-    it('30 daqiqada to‘lanmagan buyurtma avtomatik bekor bo‘ladi', async () => {
+    it('30 daqiqada to‘lanmagan eski Click buyurtmasi avtomatik bekor bo‘ladi', async () => {
       await as(user).post('/api/cart/items', { kitId: homeKit, shirtSize: 'M' }).expect(201);
-      const res = await as(user).post('/api/orders/checkout', checkoutBody()).expect(201);
+      const res = await as(user).post('/api/orders/checkout', checkoutBody({ paymentMethod: 'CASH' })).expect(201);
       expect((await prisma.promocode.findUniqueOrThrow({ where: { code: 'FORMO10' } })).usedCount).toBe(1);
-      await prisma.order.update({ where: { id: res.body.id }, data: { paymentExpiresAt: new Date(Date.now() - 1000) } });
+      await asLegacyOnline(res.body.id, 'CLICK', new Date(Date.now() - 1000));
 
       const order = await as(user).get(`/api/orders/${res.body.id}`).expect(200);
       expect(order.body).toMatchObject({ status: 'CANCELLED', paymentStatus: 'FAILED' });

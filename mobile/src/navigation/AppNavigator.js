@@ -57,7 +57,7 @@ export default function AppNavigator({ store, t, auth, push }) {
   const [orderId, setOrderId] = useState(null);
   const [orderFrom, setOrderFrom] = useState('orders');
   const [notifFrom, setNotifFrom] = useState('home');
-  const [walletFrom, setWalletFrom] = useState('profile');
+  const [walletFrom] = useState('profile');
   // Forma 360° ko'ruvchisi: qaysi jamoa va qaysi ekrandan ochilgani (orqaga qaytish)
   const [kit360TeamId, setKit360TeamId] = useState(null);
   const [kit360From, setKit360From] = useState('studio');
@@ -181,10 +181,6 @@ export default function AppNavigator({ store, t, auth, push }) {
     setPickerAddress(address);
     setPickerFrom(from);
     setRoute('locationPicker');
-  };
-  const openWallet = (from) => {
-    setWalletFrom(from);
-    setRoute('wallet');
   };
   const openNotifications = (from) => {
     setNotifFrom(from);

@@ -30,4 +30,11 @@ describe('demoPaymentEnabled', () => {
     set('production', 'true');
     expect(demoPaymentEnabled()).toBe(false);
   });
+
+  it("NODE_ENV berilmagan yoki noma'lum bo'lsa PAYMENT_DEMO=true ham yoqmaydi", () => {
+    set(undefined, 'true');
+    expect(demoPaymentEnabled()).toBe(false);
+    set('staging', 'true');
+    expect(demoPaymentEnabled()).toBe(false);
+  });
 });

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Image, Linking, Pressable, Text, TextInput, View } from 'react-native';
+import { Image, Linking, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { colors, radii, spacing, themedStyles } from '../constants/theme';
@@ -49,10 +49,14 @@ export default function AccountScreen({ t, auth, onBack }) {
   const pickAvatar = async () => {
     setAvatarError(null);
     try {
-      const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (perm.status !== 'granted') {
-        setAvatarError(t('avatarFailed'));
-        return;
+      // Android'da galereya tizim picker'i orqali ochiladi — ruxsat kerak emas. So'rasak, Android 12 va pastda
+      // READ_EXTERNAL_STORAGE so'raladi, u esa app.json'da bloklangan (Play photo siyosati) — rad etilib qolardi
+      if (Platform.OS !== 'android') {
+        const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+        if (perm.status !== 'granted') {
+          setAvatarError(t('avatarFailed'));
+          return;
+        }
       }
       const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: 'images', quality: 0.8, allowsEditing: true, aspect: [1, 1] });
       if (result.canceled || !result.assets?.length) return;

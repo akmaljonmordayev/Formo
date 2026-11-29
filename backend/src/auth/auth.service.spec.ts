@@ -238,6 +238,14 @@ describe('AuthService', () => {
       expect(prisma.session.create).not.toHaveBeenCalled();
     });
 
+    it.each([undefined, 'staging', 'prod'])('NODE_ENV=%s (development/test emas) — demo kod bilan kirib bo‘lmaydi', async (nodeEnv) => {
+      if (nodeEnv === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = nodeEnv;
+      process.env.OTP_LOGIN_DEMO = 'true';
+      await expect(service.otpLogin({ phone: user.phone, code: '12345' }, {})).rejects.toThrow(ForbiddenException);
+      expect(prisma.user.findUnique).not.toHaveBeenCalled();
+    });
+
     it('ishlab chiqishda OTP_LOGIN_DEMO=false bilan ham o‘chiq', async () => {
       process.env.NODE_ENV = 'development';
       process.env.OTP_LOGIN_DEMO = 'false';

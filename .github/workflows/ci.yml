@@ -148,9 +148,6 @@ jobs:
       - name: Install
         run: $PNPM_INSTALL --filter @formo/mobile
       - name: Lint
-        # Hozircha mobile/ uchun ESLint konfiguratsiyasi committed emas (oldindan mavjud kamchilik,
-        # shu PR qamrovidan tashqarida) — shu step boshqa job'larni/deploy'ni bloklamasin.
-        continue-on-error: true
         run: pnpm lint
       - name: Tests
         run: pnpm test
