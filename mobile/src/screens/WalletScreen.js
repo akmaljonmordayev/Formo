@@ -16,9 +16,7 @@ const dateOf = (iso) => {
 };
 
 /**
- * Balans: GET /wallet (server — yagona manba). To'ldirish faqat Telegram bot orqali:
- * bot summani so'raydi (30 000 / 50 000 / 100 000 yoki boshqa), Humo karta rekvizitlarini beradi,
- * chek rasmini qabul qiladi; pul faqat superadmin chekni tasdiqlagach qo'shiladi.
+ * Balans: GET /wallet (server — yagona manba). Faqat saqlangan balans va harakatlar tarixi ko'rsatiladi.
  */
 export default function WalletScreen({ t, onBack }) {
   const wallet = useWallet();

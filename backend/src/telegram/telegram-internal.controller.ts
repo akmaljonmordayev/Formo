@@ -65,13 +65,7 @@ export class TelegramInternalController {
     return this.auth.stop(dto.telegramUserId);
   }
 
-  // ---- Hisob, balansni ko'rish va buyurtmalar (faqat ulangan mijoz) ----
-
-  @Post('me')
-  @HttpCode(HttpStatus.OK)
-  me(@Body() dto: TelegramUserDto) {
-    return this.account.me(dto.telegramUserId);
-  }
+  // ---- Hisob va buyurtmalar (faqat ulangan mijoz) ----
 
   /** `me`ning yengil versiyasi — menyu/til ko'rsatish uchun (har xabarda chaqirilishi mumkin) */
   @Post('status')
@@ -84,12 +78,6 @@ export class TelegramInternalController {
   @HttpCode(HttpStatus.OK)
   language(@Body() dto: TelegramLanguageDto) {
     return this.account.setLanguage(dto.telegramUserId, dto.language);
-  }
-
-  @Post('balance')
-  @HttpCode(HttpStatus.OK)
-  balance(@Body() dto: TelegramUserDto) {
-    return this.account.balance(dto.telegramUserId);
   }
 
   @Post('orders')

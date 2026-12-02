@@ -14,7 +14,7 @@ interface Entry {
 
 /**
  * Foydalanuvchi holati (faqat xotirada). Til backend'da ham saqlanadi (ulangan akkaunt uchun),
- * shuning uchun qayta ishga tushganda yo'qolsa — keyingi /balance yoki me() javobidan tiklanadi.
+ * shuning uchun qayta ishga tushganda yo'qolsa — keyingi status() yoki hello() javobidan tiklanadi.
  */
 export class UserSessions {
   private readonly map = new Map<string, Entry>();

@@ -27,10 +27,8 @@ type NotLinked = { linked: false };
  * login — shu foydalanuvchi uchun ochiq kirish so'rovi (bo'lsa raqam so'raladi va kod beriladi)
  */
 export type HelloResult = { linked: boolean; language?: string | null; login?: { maskedPhone: string } | null };
-export type MeResult = NotLinked | { linked: true; firstName: string | null; balance: number; activeOrders: number; language: string | null };
-/** `me()`ning yengil versiyasi — faqat menyu/til uchun (buyurtmalar sonisiz) */
+/** Account profile data is intentionally absent: the bot has no balance or wallet response. */
 export type StatusResult = NotLinked | { linked: true; language: string | null };
-export type BalanceResult = NotLinked | { linked: true; balance: number };
 export type OrdersResult =
   | NotLinked
   | { linked: true; orders: OrderView[] };
@@ -51,10 +49,8 @@ export interface Backend {
   stop(telegramUserId: string): Promise<{ linked: boolean }>;
   leaseOutbox(limit: number): Promise<OutboxMessage[]>;
   reportOutbox(id: number, result: OutboxResult, error?: string): Promise<void>;
-  me(telegramUserId: string): Promise<MeResult>;
   status(telegramUserId: string): Promise<StatusResult>;
   setLanguage(telegramUserId: string, language: string): Promise<{ linked: boolean }>;
-  balance(telegramUserId: string): Promise<BalanceResult>;
   orders(telegramUserId: string): Promise<OrdersResult>;
 }
 
@@ -142,20 +138,12 @@ export class BackendClient implements Backend {
     await this.request('POST', `/internal/telegram/outbox/${id}/result`, { result, ...(error && { error }) }, true);
   }
 
-  me(telegramUserId: string) {
-    return this.request<MeResult>('POST', '/internal/telegram/me', { telegramUserId }, true);
-  }
-
   status(telegramUserId: string) {
     return this.request<StatusResult>('POST', '/internal/telegram/status', { telegramUserId }, true);
   }
 
   setLanguage(telegramUserId: string, language: string) {
     return this.request<{ linked: boolean }>('POST', '/internal/telegram/language', { telegramUserId, language }, true);
-  }
-
-  balance(telegramUserId: string) {
-    return this.request<BalanceResult>('POST', '/internal/telegram/balance', { telegramUserId }, true);
   }
 
   orders(telegramUserId: string) {

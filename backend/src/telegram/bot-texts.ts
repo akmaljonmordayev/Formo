@@ -15,9 +15,9 @@ export const botMoney = (amount: number, lang: BotLang) => `${amount.toLocaleStr
 export const loginTexts = {
   linked: (lang: BotLang) =>
     ({
-      uz: "✅ Formo ilovasiga kirdingiz!\n\nEndi shu yerda pastdagi tugmalar orqali:\n💰 balansni ko'rasiz\n📦 buyurtmalaringizni kuzatasiz\n🌐 tilni o'zgartirasiz\n\nBuyurtma holati haqidagi xabarlar ham shu yerga keladi.",
-      ru: '✅ Вы вошли в приложение Formo!\n\nТеперь кнопками ниже вы можете:\n💰 смотреть баланс\n📦 следить за заказами\n🌐 менять язык\n\nУведомления о статусе заказов тоже придут сюда.',
-      en: '✅ You are signed in to Formo!\n\nUse the buttons below to:\n💰 check your balance\n📦 track your orders\n🌐 change the language\n\nOrder status updates will arrive here too.',
+      uz: "✅ Formo ilovasiga kirdingiz!\n\nEndi shu yerda pastdagi tugmalar orqali:\n📦 buyurtmalaringizni kuzatasiz\n🌐 tilni o'zgartirasiz\n\nBuyurtma holati haqidagi xabarlar ham shu yerga keladi.",
+      ru: '✅ Вы вошли в приложение Formo!\n\nТеперь кнопками ниже вы можете:\n📦 следить за заказами\n🌐 менять язык\n\nУведомления о статусе заказов тоже придут сюда.',
+      en: '✅ You are signed in to Formo!\n\nUse the buttons below to:\n📦 track your orders\n🌐 change the language\n\nOrder status updates will arrive here too.',
     })[lang],
 };
 

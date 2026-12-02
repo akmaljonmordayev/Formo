@@ -44,7 +44,7 @@ describe('outbox', () => {
     const tg = { sendMessage: async (_c: string, _t: string, o?: object) => void opts.push((o ?? {}) as Record<string, unknown>) };
     await drainOutbox(backend, tg, deps.log);
     const kb = (opts[0].reply_markup as { keyboard: { text: string }[][] }).keyboard;
-    assert.equal(kb[0][0].text, '💰 Баланс');
+    assert.equal(kb[0][0].text, '📦 Заказы');
     assert.equal(opts[1].reply_markup, undefined);
   });
 });

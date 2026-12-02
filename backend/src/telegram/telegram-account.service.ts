@@ -1,16 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { OrderStatus, Role } from '@prisma/client';
-import { NEW_CUSTOMER_NAME } from '../auth/auth.service';
+import { Role } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { asBotLang, orderStatusLabel } from './bot-texts';
 import { RulesService } from '../shop/rules.service';
 
-const FINAL: OrderStatus[] = [OrderStatus.DELIVERED, OrderStatus.CANCELLED, OrderStatus.RETURNED];
-
 /**
- * Bot uchun hisob ma'lumotlari. Foydalanuvchi faqat tasdiqlangan Telegram ulanishi orqali aniqlanadi
- * (TelegramAccount — kontakt + ilovadagi kod bilan yozilgan). Bot hech qachon boshqa mijoz ma'lumotini,
- * telefon raqamini to'liq yoki chek fayli ID'sini olmaydi.
+ * Bot uchun hisob ma'lumotlari. Foydalanuvchi faqat tasdiqlangan Telegram ulanishi orqali aniqlanadi.
  */
 @Injectable()
 export class TelegramAccountService {
@@ -23,21 +18,13 @@ export class TelegramAccountService {
   private async customer(telegramUserId: string) {
     const link = await this.prisma.telegramAccount.findUnique({
       where: { telegramUserId },
-      select: { language: true, user: { select: { id: true, fullName: true, role: true, isActive: true, balance: true } } },
+      select: { language: true, user: { select: { id: true, role: true, isActive: true } } },
     });
     const user = link?.user;
     return user && user.isActive && user.role === Role.USER ? { ...user, language: link.language } : null;
   }
 
-  async me(telegramUserId: string) {
-    const user = await this.customer(telegramUserId);
-    if (!user) return { linked: false as const };
-    const activeOrders = await this.prisma.order.count({ where: { customerId: user.id, status: { notIn: FINAL } } });
-    const name = user.fullName !== NEW_CUSTOMER_NAME ? user.fullName.split(/\s+/)[0] : null;
-    return { linked: true as const, firstName: name, balance: user.balance, activeOrders, language: user.language };
-  }
-
-  /** `me()`ning yengil versiyasi — faqat menyu/til uchun kerak bo'lgan maydonlar, buyurtmalar soni so'ralmaydi */
+  /** `status()` faqat menyu/til ko'rsatish uchun: balans yoki buyurtmalar soni qaytarilmaydi */
   async status(telegramUserId: string) {
     const user = await this.customer(telegramUserId);
     return user ? { linked: true as const, language: user.language } : { linked: false as const };
@@ -51,12 +38,6 @@ export class TelegramAccountService {
     });
     const { count } = await this.prisma.telegramAccount.updateMany({ where: { telegramUserId }, data: { language } });
     return { linked: count > 0 };
-  }
-
-  async balance(telegramUserId: string) {
-    const user = await this.customer(telegramUserId);
-    if (!user) return { linked: false as const };
-    return { linked: true as const, balance: user.balance };
   }
 
   async orders(telegramUserId: string) {
@@ -76,12 +57,12 @@ export class TelegramAccountService {
 
   /** Aloqa ma'lumotlari faqat superadmin "Umumiy" sozlamasidan — o'ylab topilmaydi */
   async support() {
-    const g = await this.rules.general();
+    const general = await this.rules.general();
     return {
-      phone: g.supportPhone || null,
-      telegram: g.supportTelegram || null,
-      email: g.supportEmail || null,
-      workHours: g.workHoursFrom && g.workHoursTo ? `${g.workHoursFrom}–${g.workHoursTo}` : null,
+      phone: general.supportPhone || null,
+      telegram: general.supportTelegram || null,
+      email: general.supportEmail || null,
+      workHours: general.workHoursFrom && general.workHoursTo ? `${general.workHoursFrom}–${general.workHoursTo}` : null,
     };
   }
 }

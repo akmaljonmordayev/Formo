@@ -15,7 +15,6 @@ import { Button, Card, Header, Screen, Segment } from '../components/ui/Common';
 import LanguagePicker from '../components/ui/LanguagePicker';
 import ThemeToggle from '../components/ui/ThemeToggle';
 import { useTheme } from '../contexts/ThemeContext';
-import { useAddresses } from '../features/checkout';
 import { assetUrl } from '../services/api';
 import { errorText } from '../utils/errors';
 import { formatUzPhone } from '../utils/phone';
@@ -41,7 +40,6 @@ export default function ProfileScreen({ t, language, setLanguage, onOrders, onAd
   useTheme();
   const [editVisible, setEditVisible] = useState(false);
   const [logoutRequested, setLogoutRequested] = useState(false);
-  const { addresses, isLoading: addressesLoading, error: addressesError, refetch: refetchAddresses } = useAddresses();
 
   const user = auth?.user || {};
   const name = displayName(user, t('nameMissing'));
@@ -105,35 +103,21 @@ export default function ProfileScreen({ t, language, setLanguage, onOrders, onAd
         <Row
           icon="account-details-outline"
           title={t('personalData')}
-          sub={t('personalDataSub')}
           onPress={() => setEditVisible(true)}
         />
         <Row
           icon="map-marker-outline"
           title={t('addresses')}
-          sub={
-            addressesLoading
-              ? '…'
-              : addressesError
-                ? errorText(addressesError, t)
-                : addresses.length
-                  ? `${addresses.length} ${t('addressesSaved')}`
-                  : t('addressesEmpty')
-          }
-          onPress={() => {
-            if (addressesError) refetchAddresses();
-            onAddresses?.();
-          }}
+          onPress={onAddresses}
         />
         <Row icon="clipboard-list-outline" title={t('myOrders')} onPress={onOrders} />
-        <Row icon="message-text-outline" title={t('supportChat')} sub={t('supportChatSub')} onPress={onSupport} last />
+        <Row icon="message-text-outline" title={t('supportChat')} onPress={onSupport} last />
       </View>
 
       <View style={styles.group}>
         <Row
           icon="account-cog-outline"
           title={t('accountSettings')}
-          sub={t('accountSettingsSub')}
           onPress={onAccount}
           last
         />

@@ -14,13 +14,13 @@ export interface WalletCtx {
 }
 
 /**
- * Doimiy pastki menyu: balans ko'rish, buyurtmalar, til va yordam.
+ * Doimiy pastki menyu: buyurtmalar, til, yordam va raqam yuborish.
  */
 export const mainMenu = (lang: Lang): ReplyMarkup => {
   const m = T[lang].menu;
   return {
     keyboard: [
-      [{ text: m.balance }, { text: m.orders }],
+      [{ text: m.orders }],
       [{ text: m.language }, { text: m.help }],
       [{ text: LOGIN[lang].sendContact, request_contact: true }],
     ],

@@ -26,7 +26,6 @@ export class AppConfigController {
   @ApiOkResponse()
   async config() {
     const [base, studio] = await Promise.all([this.rules.publicConfig(), this.studio.publicConfig()]);
-    // Balansni to'ldirish faqat Telegram bot orqali — ilova botni shu username bilan ochadi
     const telegramBot = (this.env.get<string>('TELEGRAM_BOT_USERNAME') ?? '').replace(/^@/, '').trim() || null;
     return { ...base, studio, telegramBot };
   }

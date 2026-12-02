@@ -3,16 +3,7 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { SafeAreaView } from 'react-native-safe-area-context';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { darkColors as colors, fonts, radii, spacing } from '../../constants/theme';
-import { languageOptions, languageTitle, useTranslation } from '../../i18n';
-
-// Har til o'z yozuvida: belgisi va qisqa izohi (ro'yxatda tanlangan tildan qat'i nazar shunday ko'rinadi)
-const META = {
-  uz: { badge: 'UZ', hint: 'Lotin yozuvi' },
-  uzn: { badge: 'ŌZ', hint: 'Yangi alifbo · Ō, Ḡ, Ş, Ç' },
-  uzc: { badge: 'ЎЗ', hint: 'Кирилл ёзуви' },
-  ru: { badge: 'RU', hint: 'Русский язык' },
-  en: { badge: 'EN', hint: 'English' },
-};
+import { LANGUAGE_META, languageOptions, languageTitle, useTranslation } from '../../i18n';
 
 /**
  * Birinchi ochilishda — kirishdan ham oldin — ilova tilini tanlash. Tanlov darhol butun ilovaga qo'llanadi
@@ -27,18 +18,21 @@ export default function LanguageSelectScreen({ initial = 'uz', onDone }) {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <ScrollView contentContainerStyle={styles.content} bounces={false}>
+      <ScrollView contentContainerStyle={styles.content} bounces={false} showsVerticalScrollIndicator={false}>
         <Image source={require('../../../assets/formologo.png')} style={styles.logo} resizeMode="contain" />
-        <View style={styles.iconWrap}>
-          <MaterialCommunityIcons name="translate" size={26} color={colors.accent} />
+
+        <View style={styles.heroCard}>
+          <View style={styles.iconWrap}>
+            <MaterialCommunityIcons name="translate" size={24} color={colors.accent} />
+          </View>
+          <Text style={styles.title}>{languageTitle(selected)}</Text>
+          <Text style={styles.sub}>{t('chooseLanguageSub')}</Text>
         </View>
-        <Text style={styles.title}>{languageTitle(selected)}</Text>
-        <Text style={styles.sub}>{t('chooseLanguageSub')}</Text>
 
         <View style={styles.list} accessibilityRole="radiogroup">
           {languageOptions.map((option) => {
             const on = option.code === selected;
-            const meta = META[option.code] || { badge: option.code.toUpperCase(), hint: '' };
+            const meta = LANGUAGE_META[option.code] || { badge: option.code.toUpperCase(), flag: '', name: option.label, hint: '' };
             return (
               <Pressable
                 key={option.code}
@@ -49,14 +43,15 @@ export default function LanguageSelectScreen({ initial = 'uz', onDone }) {
                 style={({ pressed }) => [styles.option, on && styles.optionOn, pressed && styles.pressed]}
               >
                 <View style={[styles.badge, on && styles.badgeOn]}>
+                  <Text style={styles.flag}>{meta.flag}</Text>
                   <Text style={[styles.badgeText, on && styles.badgeTextOn]}>{meta.badge}</Text>
                 </View>
                 <View style={styles.optionBody}>
-                  <Text style={styles.optionName} numberOfLines={1}>{option.label}</Text>
+                  <Text style={[styles.optionName, on && styles.optionNameOn]} numberOfLines={1}>{meta.name}</Text>
                   {meta.hint ? <Text style={styles.optionHint} numberOfLines={1}>{meta.hint}</Text> : null}
                 </View>
                 <View style={[styles.radio, on && styles.radioOn]}>
-                  {on ? <MaterialCommunityIcons name="check" size={16} color={colors.primaryDark} /> : null}
+                  {on ? <MaterialCommunityIcons name="check" size={15} color={colors.primaryDark} /> : null}
                 </View>
               </Pressable>
             );
@@ -80,47 +75,57 @@ export default function LanguageSelectScreen({ initial = 'uz', onDone }) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  content: { flexGrow: 1, paddingHorizontal: spacing.xl, paddingTop: spacing.xxl, paddingBottom: spacing.lg },
+  content: { flexGrow: 1, paddingHorizontal: spacing.xl, paddingTop: spacing.xl, paddingBottom: spacing.lg },
   pressed: { opacity: 0.85 },
-  logo: { width: 120, height: 40, alignSelf: 'center', marginBottom: spacing.xxl },
+  logo: { width: 112, height: 36, alignSelf: 'center', marginBottom: spacing.xl },
+  heroCard: {
+    marginBottom: spacing.xl,
+  },
   iconWrap: {
-    width: 52,
-    height: 52,
-    borderRadius: 16,
+    width: 48,
+    height: 48,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.accentGlow,
-    marginBottom: spacing.lg,
+    borderWidth: 1,
+    borderColor: colors.borderLight,
+    marginBottom: spacing.md,
   },
-  title: { color: colors.text, fontFamily: fonts.display, fontSize: 24, lineHeight: 32, marginBottom: spacing.sm },
-  sub: { color: colors.muted, fontFamily: fonts.body, fontSize: 14, lineHeight: 20, marginBottom: spacing.xxl },
-  list: { gap: spacing.md },
+  title: { color: colors.text, fontFamily: fonts.display, fontSize: 24, lineHeight: 32, marginBottom: spacing.xs },
+  sub: { color: colors.muted, fontFamily: fonts.body, fontSize: 13, lineHeight: 19 },
+  list: { gap: spacing.sm },
   option: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    minHeight: 64,
-    paddingHorizontal: spacing.lg,
+    minHeight: 62,
+    paddingHorizontal: spacing.md,
     paddingVertical: spacing.md,
     borderRadius: radii.lg,
     backgroundColor: colors.surface,
     borderWidth: 1.5,
     borderColor: colors.border,
   },
-  optionOn: { borderColor: colors.accent, backgroundColor: colors.surfaceRaised },
+  optionOn: { borderColor: colors.accent, backgroundColor: colors.accentGlow },
   badge: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: 6,
+    paddingHorizontal: 10,
+    height: 40,
+    borderRadius: 12,
     backgroundColor: colors.chip,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
-  badgeOn: { backgroundColor: colors.accent },
-  badgeText: { color: colors.textSecondary, fontFamily: fonts.bodySemi, fontSize: 14 },
-  badgeTextOn: { color: colors.primaryDark },
+  badgeOn: { backgroundColor: colors.surfaceRaised, borderColor: colors.accent },
+  flag: { fontSize: 15 },
+  badgeText: { color: colors.textSecondary, fontFamily: fonts.bodySemi, fontSize: 12, letterSpacing: 0.4 },
+  badgeTextOn: { color: colors.accent },
   optionBody: { flex: 1, gap: 2 },
-  optionName: { color: colors.text, fontFamily: fonts.bodySemi, fontSize: 16 },
+  optionName: { color: colors.text, fontFamily: fonts.bodySemi, fontSize: 15 },
+  optionNameOn: { color: colors.accent },
   optionHint: { color: colors.muted, fontFamily: fonts.body, fontSize: 12 },
   radio: {
     width: 24,
@@ -134,7 +139,7 @@ const styles = StyleSheet.create({
   radioOn: { backgroundColor: colors.accent, borderColor: colors.accent },
   footer: { paddingHorizontal: spacing.xl, paddingTop: spacing.md, paddingBottom: spacing.lg },
   cta: {
-    height: 56,
+    height: 54,
     borderRadius: radii.lg,
     backgroundColor: colors.accent,
     flexDirection: 'row',

@@ -133,7 +133,6 @@ Ekranda so'rov muddati (10 daqiqa) va «Yangi so'rov» (30 soniya cooldown) ko'r
 
 Demo SMS-login (`/auth/otp-login`, 12345) productionda **har doim o'chiq** (403). Mobil ilova uni faqat dev buildda ko'rsatadi.
 
-## Hali yo'q (keyingi bosqichlar)
+## Eslatma
 
-- **To'lov cheklari va to'lov holati xabarlari.** Backend'da balans/to'ldirish so'rovi modeli yo'q (3-bosqich). Bot o'z hisobini yuritmaydi; model paydo bo'lgach, chek qabul qilish shu ichki API orqali qo'shiladi.
-- **Bot matnlari** hozircha faqat o'zbekcha.
+- Botda balans ko‘rish yoki to‘ldirish yo‘q — faqat Telegram orqali kirish kodi, buyurtmalar va buyurtma holati xabarlari.

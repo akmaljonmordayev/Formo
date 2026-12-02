@@ -38,7 +38,6 @@ export default function ThemeToggle({ t }) {
       </View>
       <View style={styles.flex}>
         <Text style={styles.title}>{t(light ? 'themeLight' : 'themeDark')}</Text>
-        <Text style={styles.sub}>{t('themeToggleSub')}</Text>
       </View>
       <View style={[styles.track, light && styles.trackOn]}>
         <MaterialCommunityIcons name="weather-night" size={14} color={colors.muted} style={styles.trackIconLeft} />

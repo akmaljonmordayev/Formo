@@ -11,43 +11,41 @@ const INSTAGRAM = '@formo_uz';
 
 const PROFILE = {
   uz: {
-    short: `Formo — futbol formalari ⚽️ Ilovaga kirish, balans va buyurtmalar.\n🌐 ${SITE} · 📸 Instagram: ${INSTAGRAM}`,
+    short: `Formo — futbol formalari ⚽️ Ilovaga kirish va buyurtmalar.\n🌐 ${SITE} · 📸 Instagram: ${INSTAGRAM}`,
     description:
       'Formo rasmiy boti ⚽️\n\n' +
       '• Formo ilovasiga Telegram orqali kirish kodi\n' +
-      '• Balansni ko‘rish va to‘ldirish\n' +
-      '• Buyurtma holati haqida xabarlar\n\n' +
+      '• Buyurtmalar va ularning holati haqida xabarlar\n\n' +
       `🌐 Sayt: ${SITE}\n📸 Instagram: ${INSTAGRAM}`,
-    commands: { start: 'Boshlash', balance: 'Balans', topup: 'Balansni to‘ldirish', orders: 'Buyurtmalar', language: 'Tilni o‘zgartirish', help: 'Yordam va menyu', stop: 'Xabarlarni o‘chirish' },
+    commands: { start: 'Boshlash', orders: 'Buyurtmalar', language: 'Tilni o‘zgartirish', help: 'Yordam va menyu', stop: 'Xabarlarni o‘chirish' },
   },
   ru: {
-    short: `Formo — футбольная форма ⚽️ Вход в приложение, баланс и заказы.\n🌐 ${SITE} · 📸 Instagram: ${INSTAGRAM}`,
+    short: `Formo — футбольная форма ⚽️ Вход в приложение и заказы.\n🌐 ${SITE} · 📸 Instagram: ${INSTAGRAM}`,
     description:
       'Официальный бот Formo ⚽️\n\n' +
       '• Код для входа в приложение Formo через Telegram\n' +
-      '• Баланс и пополнение\n' +
-      '• Уведомления о статусе заказов\n\n' +
+      '• Заказы и уведомления о статусе\n\n' +
       `🌐 Сайт: ${SITE}\n📸 Instagram: ${INSTAGRAM}`,
-    commands: { start: 'Начать', balance: 'Баланс', topup: 'Пополнить баланс', orders: 'Заказы', language: 'Сменить язык', help: 'Помощь и меню', stop: 'Отключить уведомления' },
+    commands: { start: 'Начать', orders: 'Заказы', language: 'Сменить язык', help: 'Помощь и меню', stop: 'Отключить уведомления' },
   },
   en: {
-    short: `Formo — football kits ⚽️ App sign-in, balance and orders.\n🌐 ${SITE} · 📸 Instagram: ${INSTAGRAM}`,
+    short: `Formo — football kits ⚽️ App sign-in and orders.\n🌐 ${SITE} · 📸 Instagram: ${INSTAGRAM}`,
     description:
       'Official Formo bot ⚽️\n\n' +
       '• Sign-in code for the Formo app via Telegram\n' +
-      '• Check and top up your balance\n' +
-      '• Order status notifications\n\n' +
+      '• Orders and status notifications\n\n' +
       `🌐 Website: ${SITE}\n📸 Instagram: ${INSTAGRAM}`,
-    commands: { start: 'Start', balance: 'Balance', topup: 'Top up balance', orders: 'Orders', language: 'Change language', help: 'Help and menu', stop: 'Turn off notifications' },
+    commands: { start: 'Start', orders: 'Orders', language: 'Change language', help: 'Help and menu', stop: 'Turn off notifications' },
   },
 };
 
+const isMain = require.main === module;
 const token = process.env.TELEGRAM_BOT_TOKEN;
-if (!token) {
+if (isMain && !token) {
   console.error('TELEGRAM_BOT_TOKEN topilmadi (telegram-bot/.env)');
   process.exit(1);
 }
-const base = `${(process.env.TELEGRAM_API_BASE || 'https://api.telegram.org').replace(/\/+$/, '')}/bot${token}`;
+const base = `${(process.env.TELEGRAM_API_BASE || 'https://api.telegram.org').replace(/\/+$/, '')}/bot${token || ''}`;
 
 async function call(method, body) {
   const res = await fetch(`${base}/${method}`, body instanceof FormData ? { method: 'POST', body } : {
@@ -83,7 +81,11 @@ async function main() {
   }
 }
 
-main().catch((err) => {
-  console.error(`✖ ${err.message}`);
-  process.exit(1);
-});
+module.exports = { PROFILE };
+
+if (isMain) {
+  main().catch((err) => {
+    console.error(`✖ ${err.message}`);
+    process.exit(1);
+  });
+}

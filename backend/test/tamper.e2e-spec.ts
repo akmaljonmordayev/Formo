@@ -191,7 +191,7 @@ describe('So‘rovni qo‘lda o‘zgartirish hujumlari (e2e)', () => {
     });
 
     it('ichki Telegram API mijoz JWT bilan ham, tokensiz ham yopiq', async () => {
-      await as(user).post('/api/internal/telegram/balance', { telegramUserId: '1' }).expect(401);
+      await as(user).post('/api/internal/telegram/orders', { telegramUserId: '1' }).expect(401);
       await api(app).get('/api/internal/telegram/outbox').expect(401);
     });
 
