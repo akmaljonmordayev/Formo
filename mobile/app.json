@@ -65,7 +65,7 @@
       "buildNumber": "1"
     },
     "android": {
-      "package": "com.formo.app",
+      "package": "uz.zolvi.formo",
       "versionCode": 2,
       "icon": "./assets/icon.png",
       "adaptiveIcon": {
