@@ -16,9 +16,7 @@ import LanguagePicker from '../components/ui/LanguagePicker';
 import ThemeToggle from '../components/ui/ThemeToggle';
 import { useTheme } from '../contexts/ThemeContext';
 import { useAddresses } from '../features/checkout';
-import useWallet from '../features/wallet';
 import { assetUrl } from '../services/api';
-import { WalletChip } from './WalletScreen';
 import { errorText } from '../utils/errors';
 import { formatUzPhone } from '../utils/phone';
 import { displayName, nameInitial, realFullName } from '../utils/userName';
@@ -38,10 +36,9 @@ function formatDate(value) {
  * alohida sahifa (AccountScreen),
  * bu yerda faqat "Hisob sozlamalari" tugmasi. "Shaxsiy ma'lumotlar" modali — jins/yosh/bo'y/vazn.
  */
-export default function ProfileScreen({ t, language, setLanguage, onOrders, onAddresses, onWallet, onSupport, onAccount, auth }) {
+export default function ProfileScreen({ t, language, setLanguage, onOrders, onAddresses, onSupport, onAccount, auth }) {
   // Mavzu shu sahifada almashadi — sahifa o'zi ham qayta chizilsin (ota komponentga bog'liq bo'lmasin)
   useTheme();
-  const wallet = useWallet();
   const [editVisible, setEditVisible] = useState(false);
   const [logoutRequested, setLogoutRequested] = useState(false);
   const { addresses, isLoading: addressesLoading, error: addressesError, refetch: refetchAddresses } = useAddresses();
@@ -90,8 +87,6 @@ export default function ProfileScreen({ t, language, setLanguage, onOrders, onAd
           </Text>
         </View>
       </Card>
-
-      <WalletChip t={t} balance={wallet.balance} onPress={onWallet} />
 
       <View style={styles.stats}>
         {stats.map((stat) => (

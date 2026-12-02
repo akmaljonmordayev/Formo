@@ -54,7 +54,8 @@ export const orderCode = (id: number) => `FRM-${String(id).padStart(6, '0')}`;
  * Faqat aniq yoqilganda ishlaydi (PAYMENT_DEMO=true) — NODE_ENV qo'yilmagan staging deploy ham xavfsiz.
  */
 export const demoPaymentEnabled = () =>
-  process.env.NODE_ENV !== 'production' && process.env.PAYMENT_DEMO?.trim().toLowerCase() === 'true';
+  (process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test') &&
+  process.env.PAYMENT_DEMO?.trim().toLowerCase() === 'true';
 
 /**
  * Mijoz o'zi bekor qila oladimi: to'lanmagan buyurtma — har doim; qolganlari admin qabul qilguncha (NEW) va

@@ -60,7 +60,14 @@ export const LEGACY_DUMMY_PASSWORD = 'formo-dummy-password';
  * sozlama bilan yoqilmaydi — aks holda istalgan mijoz hisobiga 12345 bilan kirish mumkin bo'ladi.
  * Ishlab chiqishda o'chirish: OTP_LOGIN_DEMO=false.
  */
-export const otpLoginEnabled = () => process.env.NODE_ENV !== 'production' && process.env.OTP_LOGIN_DEMO !== 'false';
+export const otpLoginEnabled = () => isDevOrTestEnv() && process.env.OTP_LOGIN_DEMO !== 'false';
+
+/**
+ * Xavfli dev-only imkoniyatlar faqat NODE_ENV aniq "development" yoki "test" bo'lganda yoqiladi.
+ * NODE_ENV umuman berilmagan (masalan, Dockerfile'siz `node dist/main` bilan ishga tushirilgan) server
+ * production deb hisoblanadi — aks holda haqiqiy bazada istalgan mijoz hisobiga 12345 bilan kirib bo'lardi.
+ */
+export const isDevOrTestEnv = () => process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test';
 
 /**
  * Parol bilan ro'yxatdan o'tish raqam egaligini tekshirmaydi: begona raqamga oldindan parolli hisob
@@ -68,7 +75,7 @@ export const otpLoginEnabled = () => process.env.NODE_ENV !== 'production' && pr
  * productionda mijozlar faqat Telegram bot orqali hisob ochadi (POST /auth/telegram/*). Ishlab
  * chiqish/testda ochiq. Mavjud hisoblar uchun parol bilan kirish (/auth/login) o'zgarmaydi.
  */
-export const passwordRegistrationEnabled = () => process.env.NODE_ENV !== 'production';
+export const passwordRegistrationEnabled = () => isDevOrTestEnv();
 
 /** Parolsiz hisob: hech kim bilmaydigan tasodifiy parol xeshi (parol bilan kirib bo'lmaydi) */
 export const unusablePasswordHash = () => bcrypt.hash(randomBytes(32).toString('hex'), BCRYPT_ROUNDS);

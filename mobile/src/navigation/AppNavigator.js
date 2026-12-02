@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BackHandler, PanResponder, Platform, View } from 'react-native';
+import { Animated, BackHandler, PanResponder, Platform, View } from 'react-native';
 import { BottomTabs } from '../components/ui/BottomTabs';
 import { CartContext } from '../components/ui/CartButton';
 import { colors, themedStyles } from '../constants/theme';
@@ -42,13 +42,22 @@ import { profileGaps } from '../utils/userName';
 export default function AppNavigator({ store, t, auth, push }) {
   // ─── Main app routes ─────────────────────────────────────────────────────────
   const [route, setRoute] = useState('home');
+  // Silliq tranzitsiya: route o'zgarganda opacity 0 → 1 (fade-in).
+  const fadeAnim = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    fadeAnim.setValue(0);
+    Animated.timing(fadeAnim, { toValue: 1, duration: 180, useNativeDriver: true }).start();
+  }, [route]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const navigate = useCallback((next) => setRoute(next), []);
+  // navigateTab keyinroq e'lon qilinadi (setStudioKit ga muhtoj)
   // Klub sahifasi: { clubId, kitId? }; studiyadagi forma; ochilgan buyurtma
   const [selectedClub, setSelectedClub] = useState(null);
   const [studioKit, setStudioKit] = useState(null);
   const [orderId, setOrderId] = useState(null);
   const [orderFrom, setOrderFrom] = useState('orders');
   const [notifFrom, setNotifFrom] = useState('home');
-  const [walletFrom, setWalletFrom] = useState('profile');
+  const [walletFrom] = useState('profile');
   // Forma 360° ko'ruvchisi: qaysi jamoa va qaysi ekrandan ochilgani (orqaga qaytish)
   const [kit360TeamId, setKit360TeamId] = useState(null);
   const [kit360From, setKit360From] = useState('studio');
@@ -132,13 +141,13 @@ export default function AppNavigator({ store, t, auth, push }) {
     if (['studio', 'cart', 'checkout'].includes(route)) refreshConfig();
   }, [route, refreshConfig]);
 
-  const navigate = (next) => setRoute(next);
-  // Tab/bosh sahifadan Studio'ga — Forma 360° katalogi (alohida "Forma 360°" tabi yo'q: katalog shu yerda)
+  // Tab/bosh sahifadan Studio'ga — Forma 360° katalogi
   const navigateTab = (next) => {
     const target = next === 'catalog' || next === 'kit360' ? 'studio' : next;
     if (target === 'studio') setStudioKit(null);
     setRoute(target);
   };
+
   const openCart = (from) => {
     setCartFrom(from);
     setRoute('cart');
@@ -172,10 +181,6 @@ export default function AppNavigator({ store, t, auth, push }) {
     setPickerAddress(address);
     setPickerFrom(from);
     setRoute('locationPicker');
-  };
-  const openWallet = (from) => {
-    setWalletFrom(from);
-    setRoute('wallet');
   };
   const openNotifications = (from) => {
     setNotifFrom(from);
@@ -371,7 +376,6 @@ export default function AppNavigator({ store, t, auth, push }) {
         onAccount={() => navigate('account')}
         onOrders={() => navigate('orders')}
         onAddresses={() => navigate('addresses')}
-        onWallet={() => openWallet('profile')}
         onSupport={() => navigate('support')}
       />
     ) : route === 'account' ? (
@@ -425,7 +429,9 @@ export default function AppNavigator({ store, t, auth, push }) {
   return (
     <CartContext.Provider value={cartValue}>
       <View style={styles.flex} {...edgeSwipe.panHandlers}>
-        {content}
+        <Animated.View style={[styles.flex, { opacity: fadeAnim }]}>
+          {content}
+        </Animated.View>
       </View>
       {!hideTabs && (
         // Forma 360° ko'ruvchisi Studio katalogidan ochiladi — tab paneli Studio'ni faol ko'rsatadi

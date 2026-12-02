@@ -16,7 +16,8 @@ import { SuperadminSeed } from './superadmin.seed';
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
         secret: config.getOrThrow<string>('JWT_ACCESS_SECRET'),
-        signOptions: { expiresIn: config.get<string>('JWT_ACCESS_EXPIRES_IN') ?? '15m' },
+        signOptions: { algorithm: 'HS256', expiresIn: config.get<string>('JWT_ACCESS_EXPIRES_IN') ?? '15m' },
+        verifyOptions: { algorithms: ['HS256'] },
       }),
     }),
   ],

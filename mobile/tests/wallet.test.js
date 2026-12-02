@@ -1,4 +1,4 @@
-const { describe, it, beforeEach } = require('node:test');
+const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
 const { TX_META } = require('../src/features/wallet');
 const { CHECKOUT_METHODS } = require('../src/features/orders');

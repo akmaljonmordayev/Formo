@@ -43,6 +43,12 @@ RUN pnpm build
 FROM nginx:1.27-alpine AS production
 # Railway PORT ni o'zi beradi; lokal ishga tushirish uchun standart qiymat
 ENV PORT=8080
+# CSP connect-src uchun API origin'i ishga tushishda VITE_API_URL'dan olinadi (Railway uni runtime'da ham beradi)
+ARG VITE_API_URL
+ENV VITE_API_URL=$VITE_API_URL
+COPY frontend/docker/05-api-origin.envsh /docker-entrypoint.d/05-api-origin.envsh
+# nginx entrypoint faqat bajariladigan .envsh'ni source qiladi; Windows'dan commit qilinganda git rejimi 644 bo'lib qoladi
+RUN chmod +x /docker-entrypoint.d/05-api-origin.envsh
 COPY frontend/nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /app/frontend/dist /usr/share/nginx/html
 EXPOSE 8080

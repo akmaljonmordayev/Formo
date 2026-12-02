@@ -1,0 +1,5 @@
+#!/bin/sh
+# nginx image .envsh fayllarni source qiladi (envsubst'dan oldin): API_ORIGIN nginx.conf.template'dagi CSP ga tushadi.
+# "https://api.formo.uz/api/" -> "https://api.formo.uz"; sxemasiz/bo'sh qiymat — CSP faqat 'self' bilan qoladi.
+API_ORIGIN="$(printf '%s' "${API_ORIGIN:-$VITE_API_URL}" | sed -nE 's#^(https?://[^/]+).*#\1#p')"
+export API_ORIGIN

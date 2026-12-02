@@ -5,8 +5,8 @@ export default function uz({ rules, general }) {
   const company = general.companyName || 'Formo';
   const days = `${rules.productionDaysMin}–${rules.productionDaysMax}`;
   const payment = rules.allowCash
-    ? 'Formo balansidan yoki buyurtmani qabul qilishda kuryerga naqd pul bilan'
-    : 'Formo balansidan';
+    ? 'bank kartasiga o‘tkazma orqali (operator qo‘ng‘iroq qilib to‘lov ma’lumotlarini beradi) yoki buyurtmani qabul qilishda kuryerga naqd pul bilan'
+    : 'bank kartasiga o‘tkazma orqali (operator qo‘ng‘iroq qilib to‘lov ma’lumotlarini beradi)';
 
   return {
     offer: {
@@ -56,8 +56,8 @@ export default function uz({ rules, general }) {
           title: '6. Buyurtmani bekor qilish',
           items: [
             'Xaridor buyurtmani Sotuvchi uni qabul qilguniga qadar (holat: “Yuborildi”) ilovada o‘zi bekor qilishi mumkin.',
-            'Buyurtma qabul qilingach (holat: “Qabul qilindi”), forma Xaridor uchun individual tayyorlana boshlaydi — shu paytdan buyurtmani bekor qilib bo‘lmaydi. Bu ham naqd, ham balansdan to‘langan buyurtmalarga tegishli.',
-            'Bekor qilingan buyurtma uchun balansdan to‘langan summa to‘liq Formo balansiga qaytariladi.',
+            'Buyurtma qabul qilingach (holat: “Qabul qilindi”), forma Xaridor uchun individual tayyorlana boshlaydi — shu paytdan buyurtmani bekor qilib bo‘lmaydi. Bu to‘lov usulidan qat’i nazar barcha buyurtmalarga tegishli.',
+            'Bekor qilingan buyurtma uchun oldindan to‘langan summa Xaridorga to‘liq qaytariladi.',
             'Naqd to‘lovli buyurtmani tayyorlangandan keyin qabul qilishdan asossiz bosh tortish takrorlansa, Sotuvchi bunday Xaridorga naqd to‘lov imkoniyatini cheklash huquqiga ega.',
           ],
         },
@@ -97,7 +97,7 @@ export default function uz({ rules, general }) {
             'Telefon raqami va Telegram akkaunt identifikatori — ilovaga kirish (kirish kodi Telegram bot orqali yuboriladi) va buyurtma xabarlari uchun.',
             'Ism, jins, yosh, bo‘y va vazn — sizga to‘g‘ri o‘lcham tavsiya qilish va buyurtmani rasmiylashtirish uchun.',
             'Yetkazib berish manzillari va xaritadagi nuqta. Joylashuvga ruxsat faqat manzilni xaritada tanlayotganingizda ishlatiladi, fonda kuzatilmaydi.',
-            'Buyurtmalar tarixi, balans harakatlari va to‘lov cheki suratlari.',
+            'Buyurtmalar tarixi va to‘lov holati. Profil rasmi — faqat o‘zingiz yuklasangiz.',
           ],
         },
         {
@@ -128,7 +128,7 @@ export default function uz({ rules, general }) {
           title: '5. Sizning huquqlaringiz',
           items: [
             'Profil ma’lumotlarini ilovada istalgan vaqtda ko‘rish va o‘zgartirish.',
-            'Akkaunt va shaxsiy ma’lumotlarni o‘chirishni so‘rash — pastdagi aloqa ma’lumotlari orqali murojaat qiling. Qonun bo‘yicha saqlanishi shart bo‘lgan ma’lumotlar (masalan, to‘lov yozuvlari) belgilangan muddatgacha saqlanadi.',
+            'Akkauntni o‘chirish — ilovada “Profil ma’lumotlarim” bo‘limidagi “Akkauntni o‘chirish” tugmasi orqali yoki pastdagi aloqa ma’lumotlari orqali murojaat qilib. Profil, manzillar, savat, rasm, Telegram ulanishi va sessiyalar o‘chiriladi. Qonun bo‘yicha saqlanishi shart bo‘lgan ma’lumotlar (masalan, to‘lov yozuvlari) belgilangan muddatgacha saqlanadi.',
             'Telegram bot xabarlarini botni to‘xtatish orqali o‘chirish.',
           ],
         },

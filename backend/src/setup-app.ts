@@ -55,8 +55,9 @@ export function setupApp(app: INestApplication) {
   );
   app.useGlobalFilters(new PrismaExceptionFilter());
 
-  // Productionda standart holatda o'chiq (SWAGGER_ENABLED=true bilan yoqiladi)
-  const swaggerDefault = process.env.NODE_ENV === 'production' ? 'false' : 'true';
+  // Faqat development/test'da standart holatda ochiq; NODE_ENV berilmagan server ham production deb hisoblanadi
+  // (SWAGGER_ENABLED=true bilan yoqiladi)
+  const swaggerDefault = process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test' ? 'true' : 'false';
   if ((process.env.SWAGGER_ENABLED ?? swaggerDefault) === 'true') {
     // SWAGGER_PASSWORD berilsa hujjat sahifasi va uning JSON/YAML sxemasi login/parol bilan yopiladi
     if (process.env.SWAGGER_PASSWORD) {

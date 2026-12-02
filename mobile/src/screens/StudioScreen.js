@@ -307,7 +307,10 @@ function KitStudio({ t, product, cart, rules, onBack, onPickKit, onOpenCart }) {
   const hasPrint = Boolean(printName || number);
   const prices = product.priceBreakdown;
   const team360 = kit360Team(product);
-  const price = prices.shirt + (withShorts ? prices.shorts : 0) + (hasPrint ? prices.print : 0);
+  // Server bilan bir xil (pricing.unitPrice): o'lcham narxi (komplekt — shortik ichida) + bosma.
+  // priceBreakdown'da `shorts` yo'q — oldin qo'shilgani uchun narx NaN bo'lib chiqardi
+  const sizePrice = product.sizes?.find((s) => typeof s === 'object' && s.size === shirtSize)?.price;
+  const price = (sizePrice ?? prices?.shirt ?? product.price ?? 0) + (hasPrint ? (prices?.print ?? 0) : 0);
   const paused = !rules.acceptOrders;
 
   const tabs = [
