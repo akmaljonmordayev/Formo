@@ -1,9 +1,7 @@
 import {
   Backend,
-  BalanceResult,
   ClaimResult,
   CodeResult,
-  MeResult,
   OrdersResult,
   OutboxMessage,
   OutboxResult,
@@ -67,24 +65,14 @@ export class FakeBackend implements Backend {
     this.reports.push({ id, result, error });
   }
 
-  meResult: MeResult = { linked: true, firstName: 'Aziz', balance: 0, activeOrders: 0, language: null };
-  balanceResult: BalanceResult = { linked: true, balance: 0 };
   ordersResult: OrdersResult = { linked: true, orders: [] };
 
-  me(...args: [string]) {
-    return this.rec('me', args, this.meResult);
-  }
-  /** Berilmasa meResult'dan chiqariladi (linked/language) — testlarda alohida sozlash shart emas */
-  statusResult?: StatusResult;
+  statusResult: StatusResult = { linked: true, language: null };
   status(...args: [string]) {
-    const value = this.statusResult ?? (this.meResult.linked ? { linked: true, language: this.meResult.language } : { linked: false });
-    return this.rec('status', args, value);
+    return this.rec('status', args, this.statusResult);
   }
   setLanguage(...args: [string, string]) {
-    return this.rec('setLanguage', args, { linked: this.meResult.linked });
-  }
-  balance(...args: [string]) {
-    return this.rec('balance', args, this.balanceResult);
+    return this.rec('setLanguage', args, { linked: this.statusResult.linked });
   }
   orders(...args: [string]) {
     return this.rec('orders', args, this.ordersResult);

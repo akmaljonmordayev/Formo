@@ -6,7 +6,7 @@ import { RateLimiter } from '../src/ratelimit';
 import { callbackUpdate, chooseLang, contactUpdate, fakeDeps, Sent, textUpdate, USER_ID } from './helpers';
 
 const START_TOKEN = 'AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-abcde';
-const FULL_MENU = ['💰 Balans', '📦 Buyurtmalar', '🌐 Til', '❓ Yordam', '📱 Raqamni yuborish'];
+const FULL_MENU = ['📦 Buyurtmalar', '🌐 Til', '❓ Yordam', '📱 Raqamni yuborish'];
 
 type Keyboard = { keyboard: { text: string; request_contact?: boolean }[][] };
 const menuButtons = (m: Sent) => (m.options?.reply_markup as Keyboard).keyboard.flat().map((b) => b.text);
@@ -16,7 +16,7 @@ describe('handleUpdate', () => {
   it('/start <token>: so‘rovni egallaydi va kontakt tugmasini ko‘rsatadi', async () => {
     const { deps, backend, sent } = fakeDeps();
     chooseLang(deps, 'uz');
-    backend.meResult = { linked: false };
+    backend.statusResult = { linked: false };
     await handleUpdate(textUpdate(`/start ${START_TOKEN}`), deps);
 
     assert.deepEqual(backend.calls[0], { name: 'claim', args: [START_TOKEN, String(USER_ID), String(USER_ID), 'uz'] });
@@ -73,7 +73,7 @@ describe('handleUpdate', () => {
   it('ulanmagan mijoz: raqam so‘ralganda faqat raqam tugmasi', async () => {
     const { deps, backend, sent } = fakeDeps();
     chooseLang(deps, 'uz');
-    backend.meResult = { linked: false };
+    backend.statusResult = { linked: false };
     await handleUpdate(textUpdate(`/start ${START_TOKEN}`), deps);
     assert.deepEqual(menuButtons(sent[0]), ['📱 Raqamni yuborish']);
   });
@@ -85,7 +85,7 @@ describe('handleUpdate', () => {
     await handleUpdate(contactUpdate('998901234567', USER_ID), deps);
     assert.deepEqual(menuButtons(sent[0]), FULL_MENU);
 
-    backend.meResult = { linked: false };
+    backend.statusResult = { linked: false };
     await handleUpdate({ ...contactUpdate('998901234567', USER_ID), update_id: 9001 }, deps);
     assert.deepEqual(sent[1].options?.reply_markup, { remove_keyboard: true });
   });
@@ -154,7 +154,7 @@ describe('handleUpdate', () => {
     assert.equal(sent.length, 0);
   });
 
-  it('takroriy update (bir xil update_id) ikkinchi marta qayta ishlanmaydi', async () => {
+  it('takroriy update (bir xil update_id) ikkinci marta qayta ishlanmaydi', async () => {
     const { deps, backend } = fakeDeps();
     chooseLang(deps, 'uz');
     const update = contactUpdate('+998901234567', USER_ID);
@@ -187,7 +187,7 @@ describe('handleUpdate', () => {
     const kb = (sent[0].options?.reply_markup as { keyboard: { text: string }[][] }).keyboard;
     assert.deepEqual(kb.flat().map((b) => b.text), FULL_MENU);
 
-    backend.meResult = { linked: false };
+    backend.statusResult = { linked: false };
     await handleUpdate(textUpdate('salom2'), deps);
     assert.match(sent[1].text, /Telegram orqali kirish/);
     assert.equal(sent[1].options?.reply_markup, undefined);

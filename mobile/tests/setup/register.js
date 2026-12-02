@@ -24,6 +24,7 @@ const memory = {};
 // SecureStore uchun alohida xotira — AsyncStorage'dan ko'chirish testlarida ikkisi
 // aralashib ketmasligi uchun (storage.migrateTokensToSecureStore)
 const secureMemory = {};
+const alerts = [];
 const svgTag = (name) => {
   const C = () => null;
   C.displayName = name;
@@ -48,6 +49,21 @@ location.hasServicesEnabledAsync = async () => location.servicesEnabled;
 location.getCurrentPositionAsync = async () => { location.calls.push('getCurrentPosition'); return location.position; };
 location.reverseGeocodeAsync = async () => location.reverse;
 location.geocodeAsync = async () => location.forward;
+
+class FakeAnimatedValue {
+  constructor(v) { this._v = v; }
+  setValue(v) { this._v = v; }
+  interpolate(o) { return o?.outputRange?.[0] ?? this._v; }
+}
+const animDone = { start: (cb) => cb?.({ finished: true }) };
+const Animated = {
+  Value: FakeAnimatedValue,
+  View: svgTag('AnimatedView'),
+  Text: svgTag('AnimatedText'),
+  timing: () => animDone,
+  spring: () => animDone,
+  sequence: () => animDone,
+};
 
 const view = svgTag('View');
 const stubs = {
@@ -75,12 +91,48 @@ const stubs = {
     },
   },
   'expo-location': { __esModule: true, ...location, default: location },
+  'expo-constants': { __esModule: true, default: { expoConfig: { extra: {} } } },
+  'expo-device': { __esModule: true, isDevice: false },
+  'expo-notifications': {
+    __esModule: true,
+    setNotificationHandler: () => {},
+    getPermissionsAsync: async () => ({ status: 'granted' }),
+    requestPermissionsAsync: async () => ({ status: 'granted' }),
+    getExpoPushTokenAsync: async () => ({ data: 'ExponentPushToken[test]' }),
+    setNotificationChannelAsync: async () => {},
+    AndroidImportance: { MAX: 5 },
+  },
+  'expo-image-picker': {
+    __esModule: true,
+    requestMediaLibraryPermissionsAsync: async () => ({ status: 'granted' }),
+    launchImageLibraryAsync: async () => ({ canceled: true, assets: [] }),
+  },
+  'react-native-safe-area-context': {
+    __esModule: true,
+    SafeAreaView: svgTag('SafeAreaView'),
+    useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
+  },
+  '@expo/vector-icons/MaterialCommunityIcons': {
+    __esModule: true,
+    default: svgTag('Icon'),
+  },
   'react-native-svg': { __esModule: true, default: svg.Svg, ...svg },
   'react-native': {
     __esModule: true,
     View: view,
     Text: svgTag('RNText'),
-    StyleSheet: { create: (s) => s, absoluteFill: {} },
+    TextInput: svgTag('TextInput'),
+    Pressable: svgTag('Pressable'),
+    ScrollView: svgTag('ScrollView'),
+    Image: svgTag('Image'),
+    Modal: svgTag('Modal'),
+    KeyboardAvoidingView: svgTag('KeyboardAvoidingView'),
+    Animated,
+    Easing: { out: (fn) => fn, quad: (x) => x },
+    Alert: { alert: (title, message, buttons) => alerts.push({ title, message, buttons }) },
+    Dimensions: { get: () => ({ width: 390, height: 844 }) },
+    Keyboard: { addListener: () => ({ remove() {} }) },
+    StyleSheet: { create: (s) => s, absoluteFill: {}, hairlineWidth: 1 },
     Linking: {
       opened: [],
       openSettings: async () => {},
@@ -96,7 +148,7 @@ const stubs = {
     Platform: { OS: 'android', select: (o) => o.android ?? o.default },
   },
 };
-global.__stubs = { location, memory, secureMemory };
+global.__stubs = { location, memory, secureMemory, alerts };
 global.__DEV__ = true;
 
 const origResolve = Module._resolveFilename;
@@ -109,6 +161,10 @@ for (const [name, exports] of Object.entries(stubs)) {
   m.exports = exports;
   m.loaded = true;
   require.cache[`stub:${name}`] = m;
+}
+
+for (const ext of ['.png', '.jpg', '.jpeg', '.webp']) {
+  Module._extensions[ext] = (m) => { m.exports = 1; };
 }
 
 const SRC = path.join(ROOT, 'src') + path.sep;

@@ -292,4 +292,12 @@ export function useTranslation(language) {
   return useMemo(() => ({ t, languageName: dictionary.languageName }), [t, dictionary.languageName]);
 }
 
+export const LANGUAGE_META = {
+  uz: { badge: 'UZ', flag: '🇺🇿', name: 'O‘zbekcha', hint: 'Lotin yozuvi' },
+  uzn: { badge: 'ŌZ', flag: '🇺🇿', name: 'Ōzbekça', hint: 'Yangi alifbo · Ō, Ḡ, Ş, Ç' },
+  uzc: { badge: 'ЎЗ', flag: '🇺🇿', name: 'Ўзбекча', hint: 'Кирилл ёзуви' },
+  ru: { badge: 'RU', flag: '🇷🇺', name: 'Русский', hint: 'Русский язык' },
+  en: { badge: 'EN', flag: '🇬🇧', name: 'English', hint: 'English' },
+};
+
 export const languageOptions = LANGUAGE_ORDER.map((code) => ({ code, label: dictionaries[code].languageName }));

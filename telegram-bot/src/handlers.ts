@@ -103,7 +103,6 @@ async function onMessage(msg: TgMessage, deps: Deps) {
 
   const action = menuAction(body) ?? commandAction(body);
   if (action) {
-    if (action === 'balance') return showBalance(deps, userId, chatId, lang);
     if (action === 'orders') return showOrders(deps, userId, chatId, lang);
     if (action === 'help') return replyWithMenu(deps, userId, chatId, lang, T[lang].help);
     return reply(T[lang].chooseLanguage, { reply_markup: languageKeyboard });
@@ -169,7 +168,6 @@ async function continueStart(deps: Deps, userId: string, chatId: string, lang: L
 }
 
 function commandAction(body: string) {
-  if (COMMAND('balance').test(body)) return 'balance' as const;
   if (COMMAND('orders').test(body)) return 'orders' as const;
   if (COMMAND('language').test(body)) return 'language' as const;
   if (COMMAND('help').test(body) || COMMAND('menu').test(body)) return 'help' as const;
@@ -219,8 +217,6 @@ async function onCallback(query: TgCallbackQuery, deps: Deps) {
 
 }
 
-// ---- Balansni ko'rish ----
-
 /** Ulangan akkauntda saqlangan til xotiradagi tildan ustun emas, lekin xotira bo'sh bo'lsa tiklanadi */
 function rememberLang(deps: Deps, userId: string, stored: string | null | undefined, fallback: Lang): Lang {
   const current = deps.sessions.lang(userId);
@@ -232,14 +228,7 @@ function rememberLang(deps: Deps, userId: string, stored: string | null | undefi
   return fallback;
 }
 
-async function showBalance(deps: Deps, userId: string, chatId: string, lang: Lang) {
-  const status = await guarded(deps, chatId, lang, () => deps.backend.status(userId));
-  if (!status.linked) return send(deps, chatId, T[lang].notLinked);
-  lang = rememberLang(deps, userId, status.language, lang);
-  const res = await guarded(deps, chatId, lang, () => deps.backend.balance(userId));
-  if (!res.linked) return send(deps, chatId, T[lang].notLinked);
-  return send(deps, chatId, T[lang].balance(res.balance, lang), { parse_mode: 'HTML', reply_markup: mainMenu(lang) });
-}
+// ---- Buyurtmalar ----
 
 async function showOrders(deps: Deps, userId: string, chatId: string, lang: Lang) {
   const res = await guarded(deps, chatId, lang, () => deps.backend.orders(userId));
@@ -256,7 +245,7 @@ async function showOrders(deps: Deps, userId: string, chatId: string, lang: Lang
   return send(deps, chatId, lines.join('\n'), { parse_mode: 'HTML', ...menu });
 }
 
-const isLinked = async (deps: Deps, userId: string) => (await deps.backend.me(userId).catch(() => null))?.linked === true;
+const isLinked = async (deps: Deps, userId: string) => (await deps.backend.status(userId).catch(() => null))?.linked === true;
 
 /** Raqam so'ralganda: ulangan mijozga to'liq menyu (raqam tugmasi ichida), ulanmaganga — faqat raqam tugmasi */
 async function loginKeyboard(deps: Deps, userId: string, lang: Lang) {

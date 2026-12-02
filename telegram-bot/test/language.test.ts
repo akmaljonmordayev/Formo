@@ -20,13 +20,13 @@ describe('til: birinchi /start va barcha xabarlar bir tilda', () => {
   it('til tanlangach to‘xtatilgan /start shu tilda davom etadi', async () => {
     const { deps, backend, sent } = fakeDeps();
     backend.linked = true;
-    backend.meResult = { linked: true, firstName: 'Aziz', balance: 0, activeOrders: 0, language: null };
+    backend.statusResult = { linked: true, language: null };
     await handleUpdate(textUpdate('/start', { lang: 'ru' }), deps);
     await handleUpdate(callbackUpdate('lang:uz'), deps);
 
     assert.deepEqual(backend.calls.find((c) => c.name === 'setLanguage'), { name: 'setLanguage', args: [String(USER_ID), 'uz'] });
     assert.equal(sent[1].text, T.uz.welcomeLinked);
-    assert.equal((sent[1].options?.reply_markup as Reply).keyboard[0][0].text, T.uz.menu.balance);
+    assert.equal((sent[1].options?.reply_markup as Reply).keyboard[0][0].text, T.uz.menu.orders);
 
     // keyingi /start endi til so'ramaydi
     await handleUpdate(textUpdate('/start', { lang: 'ru' }), deps);
@@ -35,7 +35,7 @@ describe('til: birinchi /start va barcha xabarlar bir tilda', () => {
 
   it('kirish havolasi: tanlangan til backend’ga yuboriladi, kod ham shu tilda', async () => {
     const { deps, backend, sent } = fakeDeps();
-    backend.meResult = { linked: false };
+    backend.statusResult = { linked: false };
     await handleUpdate(textUpdate(`/start ${START_TOKEN}`, { lang: 'uz' }), deps);
     assert.equal(sent[0].text, FIRST_LANGUAGE_PROMPT);
     assert.equal(backend.calls.some((c) => c.name === 'claim'), false);
@@ -55,14 +55,14 @@ describe('til: birinchi /start va barcha xabarlar bir tilda', () => {
 
   it('qayta ishga tushgandan keyin: til akkauntdan tiklanadi (Telegram tili emas)', async () => {
     const { deps, backend, sent } = fakeDeps();
-    backend.meResult = { linked: true, firstName: 'Aziz', balance: 0, activeOrders: 0, language: 'uz' };
-    await handleUpdate(textUpdate('/balance', { lang: 'ru' }), deps);
-    assert.match(sent[0].text, /balans/i);
+    backend.statusResult = { linked: true, language: 'uz' };
+    await handleUpdate(textUpdate('/orders', { lang: 'ru' }), deps);
+    assert.match(sent[0].text, /buyurtma/i);
 
     // backend'dan faqat bir marta so'raladi
     await handleUpdate(textUpdate('salom', { lang: 'ru' }), deps);
     assert.equal(sent[1].text, T.uz.menuHint);
-    // langOf va /balance holatni tekshiradi, menyu bir marta qayta ko'rsatiladi.
-    assert.equal(backend.calls.filter((c) => c.name === 'status').length, 3);
+    // langOf (1) va replyWithMenu (1) status'ni tekshiradi
+    assert.equal(backend.calls.filter((c) => c.name === 'status').length, 2);
   });
 });
