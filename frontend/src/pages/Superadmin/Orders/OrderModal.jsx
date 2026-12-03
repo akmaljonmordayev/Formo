@@ -10,6 +10,19 @@ import Select from '../Select';
 // 3D ko'rinish (three.js) faqat 3D dizaynli buyurtma ochilganda yuklanadi
 const KitOrderPreview = lazy(() => import('../KitDesigns/KitOrderPreview'));
 
+// Ishlab chiqarish zanjiri — holat faqat oldinga siljiydi (backend ham orqaga qaytishni rad etadi)
+const PIPELINE = ['NEW', 'SENT_TO_WORKSHOP', 'ACCEPTED', 'PRINTING', 'QUALITY_CHECK', 'READY', 'DELIVERING', 'DELIVERED'];
+
+/** Joriy holatdan tanlash mumkin bo'lgan holatlar: o'zi, keyingi bosqichlar, bekor qilish / qaytarish */
+const nextStatuses = (current) => {
+  if (current === 'CANCELLED' || current === 'RETURNED') return [current];
+  if (current === 'DELIVERED') return ['DELIVERED', 'RETURNED'];
+  if (current === 'PENDING_PAYMENT') return ['PENDING_PAYMENT', 'CANCELLED'];
+  const from = PIPELINE.indexOf(current);
+  const forward = PIPELINE.filter((s, i) => i >= from && (s !== 'DELIVERED' || current === 'DELIVERING'));
+  return [...forward, 'CANCELLED'];
+};
+
 /** Buyurtma tafsiloti va amallari — "Kartadan to'lovchilar" sahifasi ham shu oynadan foydalanadi */
 export default function OrderModal({ order, onClose, onSaved }) {
   const money = useMoney();
@@ -228,7 +241,9 @@ export default function OrderModal({ order, onClose, onSaved }) {
               value={status}
               onChange={setStatus}
               ariaLabel={t('Holat')}
-              options={Object.entries(ORDER_STATUS).map(([value, s]) => ({ value, label: t(s.label), dot: s.color }))}
+              options={nextStatuses(order.status)
+                .filter((value) => ORDER_STATUS[value])
+                .map((value) => ({ value, label: t(ORDER_STATUS[value].label), dot: ORDER_STATUS[value].color }))}
             />
           </div>
           <div className="field">

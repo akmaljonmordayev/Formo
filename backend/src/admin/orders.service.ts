@@ -38,6 +38,17 @@ export const detailInclude = {
 
 /** Operator sexga yubora oladigan holatlar: yangi yoki hali sex tasdiqlamagan (qayta biriktirish) */
 const ASSIGNABLE: OrderStatus[] = [OrderStatus.NEW, OrderStatus.SENT_TO_WORKSHOP];
+/** Ishlab chiqarish zanjiri tartibi: holat faqat oldinga siljiydi (Tayyor → Qabul qilindi kabi orqaga qaytish yo'q) */
+export const PIPELINE: OrderStatus[] = [
+  OrderStatus.NEW,
+  OrderStatus.SENT_TO_WORKSHOP,
+  OrderStatus.ACCEPTED,
+  OrderStatus.PRINTING,
+  OrderStatus.QUALITY_CHECK,
+  OrderStatus.READY,
+  OrderStatus.DELIVERING,
+  OrderStatus.DELIVERED,
+];
 
 // Eski importlar (spec, workshop-orders.service) uchun
 export { resolveRange, tashkentDayKey } from './dashboard-range';
@@ -235,6 +246,12 @@ export class OrdersService {
     }
     if (current.status === OrderStatus.DELIVERED && dto.status !== OrderStatus.RETURNED) {
       throw new ConflictException("Yetkazilgan buyurtmani faqat qaytarilgan (RETURNED) deb belgilash mumkin");
+    }
+    // Zanjirda orqaga qaytish taqiqlangan: tayyor buyurtma qayta sexga/qabulga tushmaydi
+    const from = PIPELINE.indexOf(current.status);
+    const to = PIPELINE.indexOf(dto.status);
+    if (from !== -1 && to !== -1 && to < from) {
+      throw new ConflictException("Buyurtma holatini orqaga qaytarib bo'lmaydi");
     }
     if (dto.status === OrderStatus.DELIVERED && current.status !== OrderStatus.DELIVERING) {
       throw new ConflictException('Yetkazildi deb faqat yetkazishdagi (DELIVERING) buyurtmani belgilash mumkin');

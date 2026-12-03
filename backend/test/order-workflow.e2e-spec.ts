@@ -283,6 +283,9 @@ describe('Buyurtma oqimi: operator → tikuv sexi (e2e)', () => {
 
     await as(operator).patch(`/api/admin/orders/${id}/status`, { status: 'DELIVERED' }).expect(409);
     await as(sexA.token).patch(`/api/workshop/orders/${id}/status`, { status: 'READY' }).expect(200);
+    // Tayyor buyurtma qayta qabul/sex bosqichiga qaytmaydi
+    await as(operator).patch(`/api/admin/orders/${id}/status`, { status: 'ACCEPTED' }).expect(409);
+    await as(operator).patch(`/api/admin/orders/${id}/status`, { status: 'SENT_TO_WORKSHOP' }).expect(409);
     await as(operator).patch(`/api/admin/orders/${id}/status`, { status: 'DELIVERING' }).expect(200);
     await as(operator).patch(`/api/admin/orders/${id}/status`, { status: 'DELIVERED' }).expect(200);
     await as(operator).patch(`/api/admin/orders/${id}/status`, { status: 'PRINTING' }).expect(409);
