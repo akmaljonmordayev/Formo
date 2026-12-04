@@ -59,6 +59,20 @@ describe('Telegram bot orqali kirish (e2e)', () => {
     });
   });
 
+  describe('test raqami (kodsiz kirish)', () => {
+    it('start → Telegram kodisiz darhol sessiya, hisob ochiladi', async () => {
+      const phone = '+998993974424';
+      const res = await api(app).post('/api/auth/telegram/start').send({ phone }).expect(200);
+      expect(res.body.accessToken).toEqual(expect.any(String));
+      expect(res.body.user.phone).toBe(phone);
+      expect(res.body).not.toHaveProperty('deepLink');
+      expect(await prisma.user.count({ where: { phone, role: 'USER' } })).toBe(1);
+      // qayta kirish — yangi hisob ochmaydi
+      await api(app).post('/api/auth/telegram/start').send({ phone }).expect(200);
+      expect(await prisma.user.count({ where: { phone } })).toBe(1);
+    });
+  });
+
   describe('yangi foydalanuvchi', () => {
     const phone = nextPhone();
     let code: string;

@@ -30,6 +30,11 @@ const DAY = 24 * HOUR;
 
 const INVALID_CODE = "Kod noto'g'ri yoki muddati o'tgan. Ilovada qaytadan urinib ko'ring";
 
+// Test raqami: shu bitta raqam kiritilganda Telegram kodisiz to'g'ridan-to'g'ri kiradi (hisob bo'lmasa ochiladi).
+// shortcut: bitta qattiq kodlangan raqamli orqa eshik — faqat app-review/test uchun; raqam egasi (993974424) nazoratida
+// bo'lishi shart. Kerak bo'lmaganda bu bitta tekshiruvni olib tashlang.
+const TEST_LOGIN_PHONE = '+998993974424';
+
 /** Bot uchun javob: matnni bot o'zi tuzadi, backend faqat natija kodini beradi */
 export type CodeResult =
   | { result: 'CODE'; code: string; expiresInSec: number; maskedPhone: string }
@@ -60,6 +65,14 @@ export class TelegramAuthService {
 
   private get botUsername() {
     return (this.config.get<string>('TELEGRAM_BOT_USERNAME') ?? '').replace(/^@/, '').trim();
+  }
+
+  /**
+   * Ilovadan kirish so'rovi. Test raqami uchun Telegram kodi yuborilmaydi — darhol sessiya qaytadi
+   * (raqam almashtirish oqimi bu yerdan o'tmaydi, u to'g'ridan-to'g'ri start() ni chaqiradi).
+   */
+  async startLogin(phone: string, client: ClientInfo) {
+    return phone === TEST_LOGIN_PHONE ? this.testLogin(phone, client) : this.start(phone, client);
   }
 
   /** changeForUserId — raqam almashtirish so'rovi (requestPhoneChange); berilmasa — kirish so'rovi */
@@ -94,6 +107,15 @@ export class TelegramAuthService {
       deepLink: `https://t.me/${bot}?start=${startToken}`,
       expiresAt: challenge.expiresAt,
     };
+  }
+
+  /** Test raqami uchun: kodsiz kirish. verify() bilan bir xil javob (ilova sessiyani o'sha shaklda saqlaydi). */
+  private async testLogin(phone: string, client: ClientInfo) {
+    const { user, isNewUser } = await this.findOrCreateUser(this.prisma, phone);
+    if (user.role !== Role.USER) throw new ForbiddenException('Bu hisob uchun parol bilan kiring');
+    if (!user.isActive) throw new ForbiddenException('Akkauntingiz bloklangan. Administratorga murojaat qiling');
+    const tokens = await this.auth.issueTokens(user, client);
+    return { ...tokens, isNewUser, profileComplete: this.profileComplete(user) };
   }
 
   /** Bot: /start <token>. Boshqa Telegram foydalanuvchisi egallagan so'rovni olib bo'lmaydi */

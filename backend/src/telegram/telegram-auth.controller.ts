@@ -40,7 +40,7 @@ export class TelegramAuthController {
   @ApiServiceUnavailableResponse({ description: 'Bot serverda sozlanmagan' })
   @ApiTooManyRequestsResponse({ description: "Juda ko'p urinish" })
   start(@Body() dto: TelegramStartDto, @Req() req: Request) {
-    return this.telegram.start(dto.phone, { userAgent: req.headers['user-agent'], ip: req.ip });
+    return this.telegram.startLogin(dto.phone, { userAgent: req.headers['user-agent'], ip: req.ip });
   }
 
   @Public()

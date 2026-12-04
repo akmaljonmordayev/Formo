@@ -148,6 +148,12 @@ export default function useAuth() {
   /** So'rov ochadi: { challengeId, deepLink, expiresAt, ... }. Xato chaqiruvchiga uzatiladi. */
   const startTelegram = useCallback(async (phone) => {
     const challenge = await api.auth.telegramStart(phone);
+    // Test raqami: server kodsiz kiritdi — ekranga o'tmasdan sessiyani yoqamiz
+    if (challenge?.loggedIn) {
+      setUser(challenge.user);
+      setIsAuthenticated(true);
+      return challenge;
+    }
     if (!isValidChallenge(challenge)) throw new Error('Unexpected Telegram challenge response');
     return challenge;
   }, []);
