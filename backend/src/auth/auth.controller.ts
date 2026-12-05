@@ -87,9 +87,9 @@ export class AuthController {
   @ApiOperation({
     summary: 'Dev-only: telefon + SMS kod bilan parolsiz kirish',
     description:
-      'Haqiqiy SMS integratsiyasigacha faqat demo kod (12345) qabul qilinadi. ' +
-      'Hisob topilmasa avtomatik ochiladi (role = USER). Productionda har doim o‘chiq (403) — ' +
-      'u yerda `POST /auth/telegram/start` + `/verify` ishlatiladi. Ishlab chiqishda o‘chirish: OTP_LOGIN_DEMO=false.',
+      'Faqat development/test muhitida demo kod (76456) qabul qilinadi. ' +
+      'Hisob topilmasa avtomatik ochiladi (role = USER). Productionda har doim o‘chiq (403). ' +
+      'Ishlab chiqishda o‘chirish: OTP_LOGIN_DEMO=false.',
   })
   @ApiOkResponse({ type: AuthResponseDto })
   @ApiUnauthorizedResponse({ description: "Tasdiqlash kodi noto'g'ri" })

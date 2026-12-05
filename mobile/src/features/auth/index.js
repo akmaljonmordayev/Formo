@@ -52,7 +52,7 @@ export async function meWithRetry(isCancelled = () => false, delays = RESTORE_RE
  * useAuth — manages authentication state for the whole app.
  *
  * On mount: reads the stored token, validates it with GET /auth/me.
- * Mijozlar faqat Telegram bot orqali kiradi: startTelegram() → verifyTelegram().
+ * Mijoz kirishi demo OTP (test muhitida), Telegram usullari eski bog'langan oqimlar uchun ham mavjud.
  * Xatolar chaqiruvchi ekranga uzatiladi (ekran o'zi lokalizatsiya qiladi).
  *
  * Returns: { user, isLoading, isSubmitting, isAuthenticated, startTelegram, verifyTelegram, logout, refreshUser, updateUser }
@@ -174,6 +174,18 @@ export default function useAuth() {
     }
   }, []);
 
+  const loginWithOtp = useCallback(async (phone, code) => {
+    setIsSubmitting(true);
+    try {
+      const result = await api.auth.otpLogin(phone, code);
+      setUser(result.user);
+      setIsAuthenticated(true);
+      return result;
+    } finally {
+      setIsSubmitting(false);
+    }
+  }, []);
+
   // ─── Logout ──────────────────────────────────────────────────────────────────
   const logout = useCallback(async () => {
     try {
@@ -214,6 +226,7 @@ export default function useAuth() {
     isAuthenticated,
     startTelegram,
     verifyTelegram,
+    loginWithOtp,
     logout,
     refreshUser,
     updateUser,

@@ -29,7 +29,7 @@ export type UploadedImage = { buffer: Buffer; size: number };
 
 export const BCRYPT_ROUNDS = 10;
 // Haqiqiy SMS integratsiyasigacha: faqat shu kod to'g'ri deb hisoblanadi.
-const DEMO_OTP_CODE = '12345';
+const DEMO_OTP_CODE = '76456';
 /**
  * /auth/login IP bo'yicha cheklangan (@Throttle), lekin bu VPN/proksi bilan chetlab o'tiladi —
  * shuning uchun urinishlar hisobning o'zida (User.failedLoginAttempts) ham sanaladi.
@@ -56,8 +56,8 @@ const DUMMY_HASH = bcrypt.hashSync(randomBytes(32).toString('hex'), BCRYPT_ROUND
 export const LEGACY_DUMMY_PASSWORD = 'formo-dummy-password';
 
 /**
- * Demo SMS-login (kod 12345) faqat ishlab chiqish/test muhitida. Productionda hech qanday
- * sozlama bilan yoqilmaydi — aks holda istalgan mijoz hisobiga 12345 bilan kirish mumkin bo'ladi.
+ * Demo SMS-login (kod 76456) faqat ishlab chiqish/test muhitida. Productionda hech qanday
+ * sozlama bilan yoqilmaydi — aks holda istalgan mijoz hisobiga demo kod bilan kirish mumkin bo'ladi.
  * Ishlab chiqishda o'chirish: OTP_LOGIN_DEMO=false.
  */
 export const otpLoginEnabled = () => isDevOrTestEnv() && process.env.OTP_LOGIN_DEMO !== 'false';
@@ -65,7 +65,7 @@ export const otpLoginEnabled = () => isDevOrTestEnv() && process.env.OTP_LOGIN_D
 /**
  * Xavfli dev-only imkoniyatlar faqat NODE_ENV aniq "development" yoki "test" bo'lganda yoqiladi.
  * NODE_ENV umuman berilmagan (masalan, Dockerfile'siz `node dist/main` bilan ishga tushirilgan) server
- * production deb hisoblanadi — aks holda haqiqiy bazada istalgan mijoz hisobiga 12345 bilan kirib bo'lardi.
+ * production deb hisoblanadi — aks holda haqiqiy bazada istalgan mijoz hisobiga demo kod bilan kirib bo'lardi.
  */
 export const isDevOrTestEnv = () => process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test';
 
@@ -175,12 +175,12 @@ export class AuthService {
 
   /**
    * Dev-only: SMS/OTP orqali parolsiz kirish. Haqiqiy SMS integratsiyasigacha
-   * faqat demo kod (12345) qabul qilinadi. Hisob topilmasa avtomatik
+   * faqat demo kod (76456) qabul qilinadi. Hisob topilmasa avtomatik
    * ochiladi. Productionda o'chiq — u yerda Telegram bot orqali kirish ishlatiladi.
    */
   async otpLogin(dto: OtpLoginDto, client: ClientInfo) {
     if (!otpLoginEnabled()) {
-      throw new ForbiddenException('SMS orqali kirish mavjud emas. Telegram orqali kiring');
+      throw new ForbiddenException('Demo OTP orqali kirish mavjud emas');
     }
     if (dto.code !== DEMO_OTP_CODE) {
       throw new UnauthorizedException("Tasdiqlash kodi noto'g'ri");

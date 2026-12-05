@@ -285,7 +285,7 @@ export default function AppNavigator({ store, t, auth, push }) {
     return <View style={styles.loadingContainer} />;
   }
 
-  // ─── 2. Auth wall — faqat telefon + Telegram bot kodi (parol/SMS yo'q) ────────
+  // ─── 2. Auth wall — telefon va test muhitidagi demo OTP ──────────────────────
   if (!auth.isAuthenticated) {
     // Successful login/register: auth.isAuthenticated flips → navigator re-renders
     return <OtpLoginScreen auth={auth} t={t} language={store.language} />;

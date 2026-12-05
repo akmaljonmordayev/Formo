@@ -8,11 +8,10 @@ import {
 } from 'react-native';
 import { KeyboardAvoider, KeyboardAwareScrollView } from '../../components/ui/KeyboardAware';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { FontAwesome, MaterialCommunityIcons } from '@expo/vector-icons';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { AuthTitle, BackButton, ErrorNote, authColors } from '../../components/ui/AuthUi';
 import LegalModal from '../../components/ui/LegalModal';
 import { fonts, themedStyles } from '../../constants/theme';
-import { telegramErrorText } from '../../features/auth/telegram';
 
 // "90 123 45 67" ko'rinishida formatlash (faqat 9 ta raqam)
 function formatPhone(digits) {
@@ -30,19 +29,18 @@ function toLocalDigits(text) {
 
 const HOW_STEPS = [
   { icon: 'cellphone', key: 'loginHow1' },
-  { icon: 'send-circle-outline', key: 'loginHow2' },
   { icon: 'shield-key-outline', key: 'loginHow3' },
 ];
 
 /**
- * Kirish: telefon raqam → Telegram bot (`auth.startTelegram`). Parol va SMS yo'q.
+ * Kirish: telefon raqam → ilova ichidagi demo OTP oynasi. Parol va SMS yo'q.
  * Mavjud hisob bo'lsa server kiritadi, bo'lmasa ro'yxatdan o'tkazadi — shuning uchun
  * bu yerda "kirish/ro'yxat" farqi yo'q.
  *
  * Fokus: maydon uslubi fokusda faqat `borderColor`ni almashtiradi (soya/elevation yo'q),
  * ota Pressable `collapsable={false}` — Fabric TextInput'ni qayta yaratmaydi va fokus yo'qolmaydi.
  */
-export default function PhoneScreen({ auth, t, language, initialPhone = '', onBack, onTelegramStarted }) {
+export default function PhoneScreen({ t, language, initialPhone = '', onBack, onOtpRequested }) {
   const [digits, setDigits] = useState(() => toLocalDigits(initialPhone));
   // Rozilik foydalanuvchining o'zi tomonidan belgilanadi (oldindan qo'yilmaydi)
   const [agree, setAgree] = useState(false);
@@ -74,16 +72,13 @@ export default function PhoneScreen({ auth, t, language, initialPhone = '', onBa
     setLoading(true);
     setErrorText(null);
     try {
-      const challenge = await auth.startTelegram(digits);
-      // Test raqami: to'g'ridan-to'g'ri kirdi (isAuthenticated o'zgardi — AppNavigator o'tkazadi), ekranga o'tmaymiz
-      if (challenge?.loggedIn) return;
-      onTelegramStarted?.({ phone: digits, challenge });
+      onOtpRequested?.(digits);
     } catch (err) {
-      setErrorText(telegramErrorText(err, t));
+      setErrorText(err?.message || t('tgUnavailable'));
     } finally {
       setLoading(false);
     }
-  }, [loading, isComplete, agree, auth, digits, onTelegramStarted, t]);
+  }, [loading, isComplete, agree, digits, onOtpRequested, t]);
 
   const helper = digits.length > 0 && !isComplete ? t('phoneDigitsLeft').replace('{n}', String(9 - digits.length)) : null;
 
@@ -96,7 +91,7 @@ export default function PhoneScreen({ auth, t, language, initialPhone = '', onBa
 
           <View style={styles.head}>
             <View style={styles.badge}>
-              <FontAwesome name="telegram" size={26} color={authColors.teal} />
+              <MaterialCommunityIcons name="cellphone-check" size={26} color={authColors.teal} />
             </View>
             <AuthTitle title={t('phoneTitle')} subtitle={t('phoneSubTelegram')} />
           </View>
@@ -202,7 +197,7 @@ export default function PhoneScreen({ auth, t, language, initialPhone = '', onBa
                 <ActivityIndicator size="small" color="#FFFFFF" />
               ) : (
                 <>
-                  <FontAwesome name="telegram" size={22} color="#FFFFFF" />
+                  <MaterialCommunityIcons name="arrow-right" size={22} color="#FFFFFF" />
                   <Text style={styles.ctaText}>{t('telegramContinue')}</Text>
                 </>
               )}

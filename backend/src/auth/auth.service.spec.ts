@@ -233,7 +233,7 @@ describe('AuthService', () => {
       process.env.NODE_ENV = 'production';
       if (flag) process.env.OTP_LOGIN_DEMO = flag;
       prisma.user.findUnique.mockResolvedValue(user);
-      await expect(service.otpLogin({ phone: user.phone, code: '12345' }, {})).rejects.toThrow(ForbiddenException);
+      await expect(service.otpLogin({ phone: user.phone, code: '76456' }, {})).rejects.toThrow(ForbiddenException);
       expect(prisma.user.findUnique).not.toHaveBeenCalled();
       expect(prisma.session.create).not.toHaveBeenCalled();
     });
@@ -242,14 +242,21 @@ describe('AuthService', () => {
       if (nodeEnv === undefined) delete process.env.NODE_ENV;
       else process.env.NODE_ENV = nodeEnv;
       process.env.OTP_LOGIN_DEMO = 'true';
-      await expect(service.otpLogin({ phone: user.phone, code: '12345' }, {})).rejects.toThrow(ForbiddenException);
+      await expect(service.otpLogin({ phone: user.phone, code: '76456' }, {})).rejects.toThrow(ForbiddenException);
       expect(prisma.user.findUnique).not.toHaveBeenCalled();
     });
 
     it('ishlab chiqishda OTP_LOGIN_DEMO=false bilan ham o‘chiq', async () => {
       process.env.NODE_ENV = 'development';
       process.env.OTP_LOGIN_DEMO = 'false';
-      await expect(service.otpLogin({ phone: user.phone, code: '12345' }, {})).rejects.toThrow(ForbiddenException);
+      await expect(service.otpLogin({ phone: user.phone, code: '76456' }, {})).rejects.toThrow(ForbiddenException);
+    });
+
+    it('eski demo kodni qabul qilmaydi', async () => {
+      process.env.NODE_ENV = 'development';
+      process.env.OTP_LOGIN_DEMO = 'true';
+      await expect(service.otpLogin({ phone: user.phone, code: '12345' }, {})).rejects.toThrow(UnauthorizedException);
+      expect(prisma.user.findUnique).not.toHaveBeenCalled();
     });
 
     it('ishlab chiqishda yangi hisob ochiladi — paroli ma’lum emas (eski ochiq parol ishlamaydi)', async () => {
@@ -257,7 +264,7 @@ describe('AuthService', () => {
       prisma.user.findUnique.mockResolvedValue(null);
       prisma.user.create.mockImplementation(async ({ data }) => ({ id: 9, isActive: true, ...data }));
 
-      await service.otpLogin({ phone: '+998901112233', code: '12345' }, {});
+      await service.otpLogin({ phone: '+998901112233', code: '76456' }, {});
 
       const { data } = prisma.user.create.mock.calls[0][0];
       expect(await bcrypt.compare(LEGACY_DUMMY_PASSWORD, data.passwordHash)).toBe(false);
