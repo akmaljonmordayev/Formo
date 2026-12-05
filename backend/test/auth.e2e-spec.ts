@@ -443,15 +443,15 @@ describe('Auth (e2e)', () => {
       process.env.NODE_ENV = nodeEnv;
     });
 
-    it('productionda /auth/otp-login demo kodi bilan mavjud mijozga kirita olmaydi — 403', async () => {
+    it('productionda /auth/otp-login 12345 bilan mavjud mijozga kirita olmaydi — 403', async () => {
       const dto = validUser();
       await api(app).post('/api/auth/register').send(dto).expect(201);
 
       process.env.NODE_ENV = 'production';
-      await api(app).post('/api/auth/otp-login').send({ phone: dto.phone, code: '76456' }).expect(403);
+      await api(app).post('/api/auth/otp-login').send({ phone: dto.phone, code: '12345' }).expect(403);
       // yangi raqam uchun ham hisob ochilmaydi
       const fresh = nextPhone();
-      await api(app).post('/api/auth/otp-login').send({ phone: fresh, code: '76456' }).expect(403);
+      await api(app).post('/api/auth/otp-login').send({ phone: fresh, code: '12345' }).expect(403);
       expect(await prisma.user.count({ where: { phone: fresh } })).toBe(0);
     });
 
@@ -468,7 +468,7 @@ describe('Auth (e2e)', () => {
 
     it('ishlab chiqishda demo kirish ishlaydi, ochilgan hisobga eski ochiq parol bilan kirib bo‘lmaydi', async () => {
       const phone = nextPhone();
-      await api(app).post('/api/auth/otp-login').send({ phone, code: '76456' }).expect(200);
+      await api(app).post('/api/auth/otp-login').send({ phone, code: '12345' }).expect(200);
       await api(app).post('/api/auth/login').send({ phone, password: 'formo-dummy-password' }).expect(401);
     });
 
