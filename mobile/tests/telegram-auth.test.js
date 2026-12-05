@@ -57,18 +57,6 @@ test('telegramStart: POST /auth/telegram/start, raqam normallashadi, Authorizati
   await resetSession();
 });
 
-test('demo OTP: POST /auth/otp-login, sesiya saqlanadi va test kod yuboriladi', async () => {
-  await resetSession();
-  const calls = mockFetch([{ status: 200, body: SESSION }]);
-  const result = await api.auth.otpLogin('90 123 45 67', '76456');
-  assert.deepEqual(calls[0].body, { phone: '+998901234567', code: '76456' });
-  assert.match(calls[0].url, /\/api\/auth\/otp-login$/);
-  assert.equal(calls[0].headers.Authorization, undefined);
-  assert.equal(result.user, SESSION.user);
-  assert.equal(await storage.getToken(), SESSION.accessToken);
-  await resetSession();
-});
-
 test('telegramVerify: sessiya saqlanadi va keyingi so‘rovlar shu token bilan ketadi', async () => {
   await resetSession();
   const calls = mockFetch([

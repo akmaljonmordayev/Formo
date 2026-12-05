@@ -155,17 +155,6 @@ async function storeSession(data) {
 
 // Mijozlar faqat Telegram bot orqali kiradi (parol/SMS yo'q) — backend/src/telegram
 export const auth = {
-  /** Demo OTP (faqat development/test backendda yoqilgan). Hisob bo'lmasa server ochadi. */
-  async otpLogin(phone, code) {
-    const data = await request('/auth/otp-login', {
-      method: 'POST',
-      auth: false,
-      body: { phone: normalizePhone(phone), code },
-    });
-    const user = await storeSession(data);
-    return { user, isNewUser: data?.user?.fullName === 'Yangi mijoz' };
-  },
-
   /**
    * Telegram bot orqali kirish, 1-qadam: so'rov ochish (10 daqiqa amal qiladi).
    * Javob raqam ro'yxatdan o'tgan-o'tmaganiga bog'liq emas.

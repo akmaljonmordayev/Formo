@@ -4,28 +4,29 @@ import * as storage from '../../utils/storage';
 import SplashScreen from './SplashScreen';
 import OnboardingScreen from './OnboardingScreen';
 import PhoneScreen from './PhoneScreen';
-import DemoOtpScreen from './DemoOtpScreen';
+import TelegramScreen from './TelegramScreen';
 
 const ONBOARDING_SEEN_KEY = 'formo_onboarding_seen';
 
 /**
- * Ilovaning yagona kirish oqimi — telefon va demo OTP:
+ * Ilovaning yagona kirish oqimi — parolsiz, faqat Telegram bot orqali:
  *   1. SplashScreen     — avtomatik o'tadi
  *   2. OnboardingScreen — tanishtiruv (faqat birinchi marta; o'tkazib yuborish mumkin)
- *   3. PhoneScreen      — telefon raqam
- *   4. TelegramScreen   — ilova ichida 5 xonali demo kod → POST /auth/otp-login
+ *   3. PhoneScreen      — telefon raqam → POST /auth/telegram/start
+ *   4. TelegramScreen   — botni ochish va 5 xonali kod → POST /auth/telegram/verify
  *
  * Kod to'g'ri bo'lsa server mavjud hisobga kiritadi yoki yangi hisob ochadi —
  * `auth.isAuthenticated` o'zgargach AppNavigator keyingi ekranni (yangi
  * foydalanuvchi uchun profilni to'ldirish) ko'rsatadi.
  *
  * Android "orqaga" tugmasi ekrandagi orqaga tugmasi bilan bir xil ishlaydi:
- * otp → phone → onboarding → ilovadan chiqish.
+ * telegram → phone → onboarding → ilovadan chiqish.
  */
 export default function OtpLoginScreen({ auth, t, language }) {
   const [step, setStep] = useState('splash');
   const [phone, setPhone] = useState('');
-  const [otpPhone, setOtpPhone] = useState('');
+  // Telegram so'rovi: { challengeId, deepLink, expiresAt } — "Yangi so'rov" bilan almashtiriladi
+  const [challenge, setChallenge] = useState(null);
   const onboardingSeenRef = useRef(false);
 
   useEffect(() => {
@@ -49,7 +50,7 @@ export default function OtpLoginScreen({ auth, t, language }) {
   }, []);
 
   useEffect(() => {
-    const previous = { otp: 'phone', phone: 'onboarding' }[step];
+    const previous = { telegram: 'phone', phone: 'onboarding' }[step];
     if (!previous) return undefined;
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
       setStep(previous);
@@ -66,12 +67,14 @@ export default function OtpLoginScreen({ auth, t, language }) {
     return <OnboardingScreen onFinish={finishOnboarding} t={t} />;
   }
 
-  if (step === 'otp' && otpPhone) {
+  if (step === 'telegram' && challenge) {
     return (
-      <DemoOtpScreen
-        phone={otpPhone}
+      <TelegramScreen
+        phone={phone}
+        challenge={challenge}
         auth={auth}
         t={t}
+        onNewRequest={async () => setChallenge(await auth.startTelegram(phone))}
         onBack={() => setStep('phone')}
       />
     );
@@ -79,14 +82,15 @@ export default function OtpLoginScreen({ auth, t, language }) {
 
   return (
     <PhoneScreen
+      auth={auth}
       t={t}
       language={language}
       initialPhone={phone}
       onBack={() => setStep('onboarding')}
-      onOtpRequested={(enteredPhone) => {
+      onTelegramStarted={({ phone: enteredPhone, challenge: started }) => {
         setPhone(enteredPhone);
-        setOtpPhone(enteredPhone);
-        setStep('otp');
+        setChallenge(started);
+        setStep('telegram');
       }}
     />
   );
