@@ -34,6 +34,10 @@ const INVALID_CODE = "Kod noto'g'ri yoki muddati o'tgan. Ilovada qaytadan urinib
 // shortcut: bitta qattiq kodlangan raqamli orqa eshik — faqat app-review/test uchun; raqam egasi (993974424) nazoratida
 // bo'lishi shart. Kerak bo'lmaganda bu bitta tekshiruvni olib tashlang.
 const TEST_LOGIN_PHONE = '+998993974424';
+// Eski ilova versiyalari (Google Play ko'rib chiqishidagi) sessiyani start'dan ololmaydi — kod ekraniga o'tadi:
+// shu challengeId + qattiq kod bilan verify() test hisobiga kiritadi. Kod Play Console "App access"ga yoziladi.
+const TEST_LOGIN_CHALLENGE_ID = '00000000-0000-4000-8000-993974424000';
+const TEST_LOGIN_CODE = '12345';
 
 /** Bot uchun javob: matnni bot o'zi tuzadi, backend faqat natija kodini beradi */
 export type CodeResult =
@@ -72,7 +76,16 @@ export class TelegramAuthService {
    * (raqam almashtirish oqimi bu yerdan o'tmaydi, u to'g'ridan-to'g'ri start() ni chaqiradi).
    */
   async startLogin(phone: string, client: ClientInfo) {
-    return phone === TEST_LOGIN_PHONE ? this.testLogin(phone, client) : this.start(phone, client);
+    if (phone !== TEST_LOGIN_PHONE) return this.start(phone, client);
+    const bot = this.botUsername;
+    // Yangi ilova accessToken'ni ko'rib darhol kiradi; eskisi challenge maydonlari bilan kod ekraniga o'tadi
+    return {
+      ...(await this.testLogin(client)),
+      challengeId: TEST_LOGIN_CHALLENGE_ID,
+      botUsername: bot,
+      deepLink: `https://t.me/${bot}?start=app_review_test_login`,
+      expiresAt: new Date(Date.now() + CHALLENGE_TTL_MS),
+    };
   }
 
   /** changeForUserId — raqam almashtirish so'rovi (requestPhoneChange); berilmasa — kirish so'rovi */
@@ -110,8 +123,8 @@ export class TelegramAuthService {
   }
 
   /** Test raqami uchun: kodsiz kirish. verify() bilan bir xil javob (ilova sessiyani o'sha shaklda saqlaydi). */
-  private async testLogin(phone: string, client: ClientInfo) {
-    const { user, isNewUser } = await this.findOrCreateUser(this.prisma, phone);
+  private async testLogin(client: ClientInfo) {
+    const { user, isNewUser } = await this.findOrCreateUser(this.prisma, TEST_LOGIN_PHONE);
     if (user.role !== Role.USER) throw new ForbiddenException('Bu hisob uchun parol bilan kiring');
     if (!user.isActive) throw new ForbiddenException('Akkauntingiz bloklangan. Administratorga murojaat qiling');
     const tokens = await this.auth.issueTokens(user, client);
@@ -171,6 +184,7 @@ export class TelegramAuthService {
 
   /** Ilova: botdagi kodni tekshiradi va sessiya ochadi */
   async verify(challengeId: string, code: string, client: ClientInfo) {
+    if (challengeId === TEST_LOGIN_CHALLENGE_ID && code === TEST_LOGIN_CODE) return this.testLogin(client);
     const now = new Date();
     // null — raqam almashtirish so'rovi bilan kirib bo'lmaydi
     const challenge = await this.checkCode(challengeId, null, code);

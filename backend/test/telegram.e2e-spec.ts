@@ -65,11 +65,21 @@ describe('Telegram bot orqali kirish (e2e)', () => {
       const res = await api(app).post('/api/auth/telegram/start').send({ phone }).expect(200);
       expect(res.body.accessToken).toEqual(expect.any(String));
       expect(res.body.user.phone).toBe(phone);
-      expect(res.body).not.toHaveProperty('deepLink');
       expect(await prisma.user.count({ where: { phone, role: 'USER' } })).toBe(1);
       // qayta kirish — yangi hisob ochmaydi
       await api(app).post('/api/auth/telegram/start').send({ phone }).expect(200);
       expect(await prisma.user.count({ where: { phone } })).toBe(1);
+    });
+
+    it('eski ilova: challenge maydonlari + qattiq kod bilan verify kiradi, noto‘g‘ri kod — 401', async () => {
+      const phone = '+998993974424';
+      const start = await api(app).post('/api/auth/telegram/start').send({ phone }).expect(200);
+      expect(start.body.deepLink).toMatch(/^https:\/\/t\.me\/[A-Za-z0-9_]{5,32}\?start=[A-Za-z0-9_-]{20,64}$/);
+      const { challengeId } = start.body;
+      const res = await api(app).post('/api/auth/telegram/verify').send({ challengeId, code: '12345' }).expect(200);
+      expect(res.body.accessToken).toEqual(expect.any(String));
+      expect(res.body.user.phone).toBe(phone);
+      await api(app).post('/api/auth/telegram/verify').send({ challengeId, code: '54321' }).expect(401);
     });
   });
 
