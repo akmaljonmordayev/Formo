@@ -160,12 +160,19 @@ export const auth = {
    * Javob raqam ro'yxatdan o'tgan-o'tmaganiga bog'liq emas.
    * @returns {Promise<{challengeId: string, botUsername: string, deepLink: string, expiresAt: string}>}
    */
-  telegramStart: (phone) =>
-    request('/auth/telegram/start', {
+  async telegramStart(phone) {
+    const data = await request('/auth/telegram/start', {
       method: 'POST',
       auth: false,
       body: { phone: normalizePhone(phone) },
-    }),
+    });
+    // Test raqami: server challenge o'rniga to'g'ridan-to'g'ri sessiya qaytaradi — darhol saqlaymiz
+    if (data?.accessToken) {
+      const user = await storeSession(data);
+      return { loggedIn: true, user };
+    }
+    return data;
+  },
 
   /**
    * Telegram bot orqali kirish, 2-qadam: botdagi 5 xonali kod. Hisob bo'lmasa server ochadi.

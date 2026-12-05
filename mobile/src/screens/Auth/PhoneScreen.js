@@ -75,6 +75,8 @@ export default function PhoneScreen({ auth, t, language, initialPhone = '', onBa
     setErrorText(null);
     try {
       const challenge = await auth.startTelegram(digits);
+      // Test raqami: to'g'ridan-to'g'ri kirdi (isAuthenticated o'zgardi — AppNavigator o'tkazadi), ekranga o'tmaymiz
+      if (challenge?.loggedIn) return;
       onTelegramStarted?.({ phone: digits, challenge });
     } catch (err) {
       setErrorText(telegramErrorText(err, t));
