@@ -52,10 +52,10 @@ export async function meWithRetry(isCancelled = () => false, delays = RESTORE_RE
  * useAuth — manages authentication state for the whole app.
  *
  * On mount: reads the stored token, validates it with GET /auth/me.
- * Mijozlar faqat Telegram bot orqali kiradi: startTelegram() → verifyTelegram().
+ * Mijozlar USMS SMS orqali kiradi; Telegram auth esa akkauntdagi eski bog‘lash oqimlari uchun saqlanadi.
  * Xatolar chaqiruvchi ekranga uzatiladi (ekran o'zi lokalizatsiya qiladi).
  *
- * Returns: { user, isLoading, isSubmitting, isAuthenticated, startTelegram, verifyTelegram, logout, refreshUser, updateUser }
+ * Returns SMS login and retained Telegram account-link helpers alongside session operations.
  *   isLoading    — initial session restore only (full-screen loader)
  *   isSubmitting — verify request in flight (inline button state)
  */
@@ -144,7 +144,22 @@ export default function useAuth() {
     };
   }, []);
 
-  // ─── Telegram bot orqali kirish (mijozlar uchun yagona kirish usuli) ──────────────────────────────────────────────
+  // ─── USMS SMS orqali mijoz kirishi ───────────────────────────────────────────────────────────────────────────────
+  const startSms = useCallback((phone) => api.auth.smsStart(phone), []);
+
+  const verifySms = useCallback(async (challengeId, code) => {
+    setIsSubmitting(true);
+    try {
+      const result = await api.auth.smsVerify(challengeId, code);
+      setUser(result.user);
+      setIsAuthenticated(true);
+      return result;
+    } finally {
+      setIsSubmitting(false);
+    }
+  }, []);
+
+  // ─── Eski Telegram OTP yo'llari (akkaunt/raqam bog'lash bilan moslik uchun) ───────────────────────────────────────
   /** So'rov ochadi: { challengeId, deepLink, expiresAt, ... }. Xato chaqiruvchiga uzatiladi. */
   const startTelegram = useCallback(async (phone) => {
     const challenge = await api.auth.telegramStart(phone);
@@ -212,6 +227,8 @@ export default function useAuth() {
     isLoading,
     isSubmitting,
     isAuthenticated,
+    startSms,
+    verifySms,
     startTelegram,
     verifyTelegram,
     logout,

@@ -27,6 +27,20 @@ export function validateEnv(config: Record<string, unknown>) {
   if (str('NODE_ENV') === 'production') {
     if (!str('DATABASE_URL')) errors.push('DATABASE_URL berilmagan');
 
+    // SMS login is the only customer sign-in flow in the mobile app. Fail startup
+    // early when Railway is missing provider settings instead of returning a
+    // confusing error only after a customer requests a code.
+    if (str('USMS_MODE') === 'demo') {
+      errors.push('USMS_MODE=demo productionda ishlamaydi; live USMS sozlamalarini kiriting');
+    } else if (str('USMS_MODE') && str('USMS_MODE') !== 'live') {
+      errors.push('USMS_MODE faqat live bo‘lishi kerak');
+    }
+    if (!str('USMS_LOGIN')) errors.push('USMS_LOGIN berilmagan');
+    if (!str('USMS_SECRET')) errors.push('USMS_SECRET berilmagan');
+    if (!str('USMS_SENDER')) errors.push('USMS_SENDER berilmagan');
+    const smsTemplateId = Number(str('USMS_TEMPLATE_ID'));
+    if (!Number.isSafeInteger(smsTemplateId) || smsTemplateId <= 0) errors.push('USMS_TEMPLATE_ID tasdiqlangan shablon IDsi bo‘lishi kerak');
+
     // CORS: panel manzili bo'lmasa brauzer hamma so'rovni bloklaydi. Sxemasiz qiymat
     // (masalan Railway'ning RAILWAY_PUBLIC_DOMAIN o'zi) ham hech qachon mos kelmaydi.
     const origins = parseCorsOrigins(str('FRONTEND_URL') || '');

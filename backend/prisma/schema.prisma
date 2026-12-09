@@ -133,6 +133,25 @@ model PushOutbox {
 // Telegram bot (telegram-bot/ servisi): kirish so'rovi, akkaunt ulash, xabarlar navbati
 // ---------------------------------------------------------------------------
 
+// Ilovaga kirish uchun SMS OTP. Kod hech qachon ochiq saqlanmaydi.
+model SmsAuthChallenge {
+  id                String    @id @default(uuid())
+  phone             String
+  codeHash          String
+  codeExpiresAt     DateTime
+  codeSentAt        DateTime?
+  providerMessageId String?
+  attempts          Int       @default(0)
+  consumedAt        DateTime?
+  failedAt          DateTime?
+  ip                String?
+  createdAt         DateTime  @default(now())
+
+  @@index([phone, createdAt])
+  @@index([ip, createdAt])
+  @@index([codeExpiresAt])
+}
+
 // Ilova "Telegram orqali kirish" bosganda ochiladi. Bot /start <token> bilan so'rovni
 // o'z Telegram foydalanuvchisiga bog'laydi, raqam faqat kontakt (request_contact) orqali
 // tasdiqlanadi, keyin botda 5 xonali kod beriladi. Token va kod faqat xesh ko'rinishida.

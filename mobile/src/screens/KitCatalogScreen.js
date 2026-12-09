@@ -34,6 +34,42 @@ const leagueLogo = (c) => {
   return undefined;
 };
 
+const CATEGORY_TRANSLATIONS = {
+  laliga: 'leagueLaLiga',
+  'premier-league': 'leaguePremier',
+  'ligue-1': 'leagueLigue1',
+  'serie-a': 'leagueSerieA',
+};
+const categoryLabel = (category, t) => {
+  const slug = normalizeLeague(category.slug || category.name);
+  const canonical = LEAGUE_ALIASES[slug] || slug;
+  const translation = CATEGORY_TRANSLATIONS[canonical];
+  return translation ? t(translation) : category.name;
+};
+
+const COLOR_TRANSLATIONS = {
+  qizil: 'kitColorRed',
+  sariq: 'kitColorYellow',
+  oq: 'kitColorWhite',
+  havorang: 'kitColorSkyBlue',
+  "to'q ko'k": 'kitColorDarkBlue',
+  "ko'k": 'kitColorBlue',
+  "to'q qizil": 'kitColorDarkRed',
+  yashil: 'kitColorGreen',
+  qora: 'kitColorBlack',
+};
+const normalizeColor = (value) => String(value || '')
+  .normalize('NFKD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .replace(/[‘’ʻʼ`´]/g, "'")
+  .toLowerCase()
+  .replace(/\s+/g, ' ')
+  .trim();
+const colorLabel = (value, t) => {
+  const translation = COLOR_TRANSLATIONS[normalizeColor(value)];
+  return translation ? t(translation) : value;
+};
+
 const SEASONS = [
   { key: 'all', label: 'seasonAll', icon: 'tshirt-crew-outline' },
   { key: 'LONG', label: 'sleeveLong', icon: 'tshirt-crew' },
@@ -79,7 +115,7 @@ export default function KitCatalogScreen({ t, favorites, onOpenKit }) {
       { key: 'national', label: t('nationalTeams'), icon: 'earth', badge: { bg: '#12B886', fg: '#FFFFFF' } },
       ...categories
         .filter((c) => clubCats.has(String(c.id)))
-        .map((c) => ({ key: `cat:${c.id}`, label: c.name, icon: 'trophy-outline', logo: leagueLogo(c) })),
+        .map((c) => ({ key: `cat:${c.id}`, label: categoryLabel(c, t), icon: 'trophy-outline', logo: leagueLogo(c) })),
     ];
   }, [categories, kits, t]);
 
@@ -250,7 +286,7 @@ export default function KitCatalogScreen({ t, favorites, onOpenKit }) {
               keyboardShouldPersistTaps="handled"
               nestedScrollEnabled
             >
-              {[{ value: 'all', label: t('kitColorAny') }, ...colorOptions.map((value) => ({ value, label: value }))].map((option) => {
+              {[{ value: 'all', label: t('kitColorAny') }, ...colorOptions.map((value) => ({ value, label: colorLabel(value, t) }))].map((option) => {
                 const selected = colorFilter === option.value;
                 return (
                   <Pressable key={option.value} onPress={() => setColorFilter(option.value)} style={[styles.filterChoice, selected && styles.filterChoiceActive]}>
