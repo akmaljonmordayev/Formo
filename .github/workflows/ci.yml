@@ -204,6 +204,11 @@ jobs:
             -e SUPERADMIN_PHONE=+998901111111 \
             -e SUPERADMIN_PASSWORD="$(openssl rand -hex 12)" \
             -e FRONTEND_URL=http://localhost:8080 \
+            -e USMS_MODE=live \
+            -e USMS_LOGIN=ci-placeholder \
+            -e USMS_SECRET=ci-placeholder \
+            -e USMS_SENDER=4546 \
+            -e USMS_TEMPLATE_ID=1 \
             formo-backend:ci
           docker run -d --name web --network host -e PORT=8080 formo-frontend:ci
 
