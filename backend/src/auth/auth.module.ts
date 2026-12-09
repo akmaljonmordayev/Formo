@@ -8,6 +8,8 @@ import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { JwtStrategy } from './jwt.strategy';
 import { SuperadminSeed } from './superadmin.seed';
+import { SmsAuthController } from './sms-auth.controller';
+import { SmsAuthService } from './sms-auth.service';
 
 @Module({
   imports: [
@@ -21,8 +23,8 @@ import { SuperadminSeed } from './superadmin.seed';
       }),
     }),
   ],
-  controllers: [AuthController, UploadsController],
-  providers: [AuthService, JwtStrategy, SuperadminSeed, StorageService],
+  controllers: [AuthController, SmsAuthController, UploadsController],
+  providers: [AuthService, SmsAuthService, JwtStrategy, SuperadminSeed, StorageService],
   exports: [AuthService],
 })
 export class AuthModule {}

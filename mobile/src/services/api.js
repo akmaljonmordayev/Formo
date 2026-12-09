@@ -153,8 +153,26 @@ async function storeSession(data) {
 
 // ─── Auth API ────────────────────────────────────────────────────────────────
 
-// Mijozlar faqat Telegram bot orqali kiradi (parol/SMS yo'q) — backend/src/telegram
+// Login SMS orqali, Telegram esa akkaunt bog‘lash va bot xabarlari uchun hamon ishlatiladi.
 export const auth = {
+  /** USMS orqali SMS kod so'rash; USMS kalitlari faqat backendda turadi. */
+  smsStart: (phone) => request('/auth/sms/start', {
+    method: 'POST',
+    auth: false,
+    body: { phone: normalizePhone(phone) },
+  }),
+
+  /** SMS kodini tekshiradi va sessiya tokenlarini saqlaydi. */
+  async smsVerify(challengeId, code) {
+    const data = await request('/auth/sms/verify', {
+      method: 'POST',
+      auth: false,
+      body: { challengeId, code },
+    });
+    const user = await storeSession(data);
+    return { user, isNewUser: Boolean(data?.isNewUser), profileComplete: Boolean(data?.profileComplete) };
+  },
+
   /**
    * Telegram bot orqali kirish, 1-qadam: so'rov ochish (10 daqiqa amal qiladi).
    * Javob raqam ro'yxatdan o'tgan-o'tmaganiga bog'liq emas.

@@ -26,7 +26,7 @@ WORKDIR /app/backend
 RUN pnpm prisma generate
 EXPOSE 3001
 # Har ishga tushganda sxema bazaga qo'llanadi, keyin watch rejimida server
-CMD ["sh", "-c", "pnpm prisma db push --skip-generate && pnpm dev"]
+CMD ["sh", "-c", "pnpm prisma db push --skip-generate && rm -f tsconfig.build.tsbuildinfo && pnpm dev"]
 
 # ---------- build ----------
 FROM dev AS build

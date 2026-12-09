@@ -10,6 +10,11 @@ const prod = (extra: Record<string, string> = {}) => ({
   FRONTEND_URL: 'https://panel.example.com',
   JWT_ACCESS_SECRET: STRONG_SECRET,
   SUPERADMIN_PASSWORD: STRONG_PASSWORD,
+  USMS_MODE: 'live',
+  USMS_LOGIN: 'test-login',
+  USMS_SECRET: randomBytes(32).toString('hex'),
+  USMS_SENDER: 'FORMO',
+  USMS_TEMPLATE_ID: '12345',
   ...extra,
 });
 
@@ -67,6 +72,15 @@ describe('validateEnv', () => {
 
     it('DATABASE_URL bo‘lmasa — xato', () => {
       expect(() => validateEnv(prod({ DATABASE_URL: '' }))).toThrow(/DATABASE_URL berilmagan/);
+    });
+
+    it('SMS sozlamalari bo‘lmasa production deploy rad etiladi', () => {
+      expect(() => validateEnv(prod({ USMS_LOGIN: '', USMS_SECRET: '', USMS_SENDER: '', USMS_TEMPLATE_ID: '' })))
+        .toThrow(/USMS_LOGIN berilmagan[\s\S]*USMS_SECRET berilmagan[\s\S]*USMS_SENDER berilmagan/);
+    });
+
+    it('productionda demo SMS rejimi rad etiladi', () => {
+      expect(() => validateEnv(prod({ USMS_MODE: 'demo' }))).toThrow(/USMS_MODE=demo productionda ishlamaydi/);
     });
 
     it('FRONTEND_URL bo‘lmasa — xato', () => {

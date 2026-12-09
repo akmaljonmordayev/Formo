@@ -36,6 +36,13 @@ services:
     environment:
       PORT: 3001
       NODE_ENV: development
+      # Mobil loginni SMS xarajatisiz tekshirish uchun lokal demo kodi.
+      USMS_MODE: ${USMS_MODE:-demo}
+      # Haqiqiy qiymatlar ildizdagi .env dan; bo'sh bo'lsa SMS live rejimi ishlamaydi.
+      USMS_LOGIN: ${USMS_LOGIN:-}
+      USMS_SECRET: ${USMS_SECRET:-}
+      USMS_SENDER: ${USMS_SENDER:-}
+      USMS_TEMPLATE_ID: ${USMS_TEMPLATE_ID:-}
       # Lokal dev: "to'lovni tasdiqlash (demo)" tugmasi. Productionda baribir ishlamaydi.
       PAYMENT_DEMO: ${PAYMENT_DEMO:-true}
       DATABASE_URL: postgresql://formo:formo@postgres:5432/formo?schema=public

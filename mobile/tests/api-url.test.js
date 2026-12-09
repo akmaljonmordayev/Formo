@@ -16,3 +16,7 @@ test('production, emulyator va dev bo‘lmagan holat o‘zgarmaydi', () => {
   assert.equal(resolveApiUrl('http://192.168.50.77:3001/api', null), 'http://192.168.50.77:3001/api');
   assert.equal(resolveApiUrl(undefined, null), 'https://api.formo.uz/api');
 });
+
+test('Expo dev server URL berilmagan bo‘lsa, lokal backend ishlatiladi', () => {
+  assert.equal(resolveApiUrl(undefined, 'http://192.168.1.42:8081/'), 'http://192.168.1.42:3001/api');
+});
