@@ -41,6 +41,18 @@ export function validateEnv(config: Record<string, unknown>) {
     const smsTemplateId = Number(str('USMS_TEMPLATE_ID'));
     if (!Number.isSafeInteger(smsTemplateId) || smsTemplateId <= 0) errors.push('USMS_TEMPLATE_ID tasdiqlangan shablon IDsi bo‘lishi kerak');
 
+    const reviewPhone = str('PLAY_REVIEW_PHONE').replace(/\D/g, '');
+    const reviewOtp = str('PLAY_REVIEW_OTP').trim();
+    if (Boolean(reviewPhone) !== Boolean(reviewOtp)) {
+      errors.push('Play review akkaunti uchun PLAY_REVIEW_PHONE va PLAY_REVIEW_OTP ikkalasi ham berilishi kerak');
+    }
+    if (reviewPhone && !/^998\d{9}$/.test(reviewPhone)) {
+      errors.push('PLAY_REVIEW_PHONE +998 formatidagi O‘zbekiston raqami bo‘lishi kerak');
+    }
+    if (reviewOtp && !/^\d{6}$/.test(reviewOtp)) {
+      errors.push('PLAY_REVIEW_OTP 6 xonali raqam bo‘lishi kerak');
+    }
+
     // CORS: panel manzili bo'lmasa brauzer hamma so'rovni bloklaydi. Sxemasiz qiymat
     // (masalan Railway'ning RAILWAY_PUBLIC_DOMAIN o'zi) ham hech qachon mos kelmaydi.
     const origins = parseCorsOrigins(str('FRONTEND_URL') || '');

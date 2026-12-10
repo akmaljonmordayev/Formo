@@ -43,6 +43,8 @@ services:
       USMS_SECRET: ${USMS_SECRET:-}
       USMS_SENDER: ${USMS_SENDER:-}
       USMS_TEMPLATE_ID: ${USMS_TEMPLATE_ID:-}
+      PLAY_REVIEW_PHONE: ${PLAY_REVIEW_PHONE:-}
+      PLAY_REVIEW_OTP: ${PLAY_REVIEW_OTP:-}
       # Lokal dev: "to'lovni tasdiqlash (demo)" tugmasi. Productionda baribir ishlamaydi.
       PAYMENT_DEMO: ${PAYMENT_DEMO:-true}
       DATABASE_URL: postgresql://formo:formo@postgres:5432/formo?schema=public

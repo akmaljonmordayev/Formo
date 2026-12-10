@@ -9,9 +9,9 @@ import { fonts, themedStyles } from '../../constants/theme';
 import { cleanCode, formatCountdown, secondsUntil, TELEGRAM_CODE_LENGTH } from '../../features/auth/telegram';
 import { smsAuthErrorText } from '../../features/auth/sms';
 
-const CELL_KEYS = Array.from({ length: TELEGRAM_CODE_LENGTH }, (_, i) => `sms-cell-${i}`);
-
 export default function SmsScreen({ phone, challenge, auth, t, onNewRequest, onBack }) {
+  const codeLength = challenge.codeLength === 6 ? 6 : TELEGRAM_CODE_LENGTH;
+  const cellKeys = Array.from({ length: codeLength }, (_, i) => `sms-cell-${i}`);
   const toast = useToast();
   const [code, setCode] = useState('');
   const [errorText, setErrorText] = useState(null);
@@ -65,16 +65,16 @@ export default function SmsScreen({ phone, challenge, auth, t, onNewRequest, onB
 
   const handleCodeChange = useCallback((text) => {
     if (verifyingRef.current) return;
-    const cleaned = cleanCode(text);
+    const cleaned = cleanCode(text, codeLength);
     setCode(cleaned);
     setErrorText(null);
-    if (cleaned.length < TELEGRAM_CODE_LENGTH) {
+    if (cleaned.length < codeLength) {
       lastAutoVerifyRef.current = null;
     } else if (cleaned !== lastAutoVerifyRef.current) {
       lastAutoVerifyRef.current = cleaned;
       verify(cleaned);
     }
-  }, [verify]);
+  }, [verify, codeLength]);
 
   const requestNew = useCallback(async () => {
     if (requesting || cooldownLeft > 0) return;
@@ -89,7 +89,7 @@ export default function SmsScreen({ phone, challenge, auth, t, onNewRequest, onB
     }
   }, [requesting, cooldownLeft, onNewRequest, t]);
 
-  const activeIndex = Math.min(code.length, TELEGRAM_CODE_LENGTH - 1);
+  const activeIndex = Math.min(code.length, codeLength - 1);
   return (
     <SafeAreaView style={styles.safe}>
       <KeyboardAvoider style={styles.flex}>
@@ -98,7 +98,7 @@ export default function SmsScreen({ phone, challenge, auth, t, onNewRequest, onB
           <View style={styles.head}>
             <AuthTitle
               title={t('smsTitle')}
-              subtitle={t(challenge.demoCode ? 'smsDemoSub' : 'smsSub').replace('{phone}', challenge.maskedPhone || phone)}
+              subtitle={t(challenge.reviewLogin ? 'reviewLoginSub' : challenge.demoCode ? 'smsDemoSub' : 'smsSub').replace('{phone}', challenge.maskedPhone || phone)}
             >
               <Pressable onPress={onBack} hitSlop={6} style={styles.changeLink}>
                 <Text style={styles.changeText}>{t('changeNumber')}</Text>
@@ -107,7 +107,7 @@ export default function SmsScreen({ phone, challenge, auth, t, onNewRequest, onB
           </View>
           <View style={styles.hint}>
             <MaterialCommunityIcons name="message-check-outline" size={19} color={authColors.teal} />
-            <Text style={styles.hintText}>{challenge.demoCode ? t('smsDemoExplain') : t('smsSentHint')}</Text>
+            <Text style={styles.hintText}>{challenge.reviewLogin ? t('reviewLoginExplain') : challenge.demoCode ? t('smsDemoExplain') : t('smsSentHint').replace('{n}', String(codeLength))}</Text>
           </View>
           {challenge.demoCode ? (
             <View style={styles.demoHint}>
@@ -117,7 +117,7 @@ export default function SmsScreen({ phone, challenge, auth, t, onNewRequest, onB
           ) : null}
           <View style={styles.cellsWrap}>
             <View style={styles.cellsRow} pointerEvents="none">
-              {CELL_KEYS.map((cellKey, i) => {
+              {cellKeys.map((cellKey, i) => {
                 const char = code[i] || '';
                 const active = focused && !verifying && i === activeIndex && !char;
                 return <View key={cellKey} style={[styles.cell, active && styles.cellActive, Boolean(errorText) && styles.cellError]}><Text style={styles.cellText}>{char}</Text></View>;
@@ -129,7 +129,7 @@ export default function SmsScreen({ phone, challenge, auth, t, onNewRequest, onB
               onChangeText={handleCodeChange}
               editable={!expired && !verifying}
               keyboardType="number-pad"
-              maxLength={TELEGRAM_CODE_LENGTH}
+              maxLength={codeLength}
               caretHidden
               contextMenuHidden
               autoCorrect={false}
