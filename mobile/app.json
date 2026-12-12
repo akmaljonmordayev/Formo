@@ -50,7 +50,7 @@
     ],
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.formo.app",
+      "bundleIdentifier": "uz.formo.app",
       "infoPlist": {
         "LSApplicationQueriesSchemes": [
           "tg"

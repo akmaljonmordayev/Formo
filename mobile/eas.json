@@ -25,6 +25,9 @@
         "buildType": "app-bundle",
         "autoIncrement": true
       },
+      "ios": {
+        "autoIncrement": true
+      },
       "env": {
         "EXPO_PUBLIC_API_URL": "https://api.formo.uz/api"
       },
@@ -43,6 +46,14 @@
         "serviceAccountKeyPath": "./google-play-service-account.json",
         "track": "internal",
         "releaseStatus": "draft"
+      },
+      "ios": {
+        "ascAppId": "6846316976",
+        "appleTeamId": "5L5A6Q7V58",
+        "sku": "formo-ios-001",
+        "language": "en-US",
+        "appName": "Formo: Futbolkangizni Yarating",
+        "bundleIdentifier": "uz.formo.app"
       }
     }
   }

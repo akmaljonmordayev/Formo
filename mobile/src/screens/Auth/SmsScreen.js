@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { KeyboardAvoider, KeyboardAwareScrollView } from '../../components/ui/KeyboardAware';
@@ -98,7 +98,7 @@ export default function SmsScreen({ phone, challenge, auth, t, onNewRequest, onB
           <View style={styles.head}>
             <AuthTitle
               title={t('smsTitle')}
-              subtitle={t(challenge.reviewLogin ? 'reviewLoginSub' : challenge.demoCode ? 'smsDemoSub' : 'smsSub').replace('{phone}', challenge.maskedPhone || phone)}
+              subtitle={t(challenge.reviewLogin ? (Platform.OS === 'ios' ? 'reviewLoginSubIos' : 'reviewLoginSub') : challenge.demoCode ? 'smsDemoSub' : 'smsSub').replace('{phone}', challenge.maskedPhone || phone)}
             >
               <Pressable onPress={onBack} hitSlop={6} style={styles.changeLink}>
                 <Text style={styles.changeText}>{t('changeNumber')}</Text>
@@ -107,7 +107,7 @@ export default function SmsScreen({ phone, challenge, auth, t, onNewRequest, onB
           </View>
           <View style={styles.hint}>
             <MaterialCommunityIcons name="message-check-outline" size={19} color={authColors.teal} />
-            <Text style={styles.hintText}>{challenge.reviewLogin ? t('reviewLoginExplain') : challenge.demoCode ? t('smsDemoExplain') : t('smsSentHint').replace('{n}', String(codeLength))}</Text>
+            <Text style={styles.hintText}>{challenge.reviewLogin ? t(Platform.OS === 'ios' ? 'reviewLoginExplainIos' : 'reviewLoginExplain') : challenge.demoCode ? t('smsDemoExplain') : t('smsSentHint').replace('{n}', String(codeLength))}</Text>
           </View>
           {challenge.demoCode ? (
             <View style={styles.demoHint}>
