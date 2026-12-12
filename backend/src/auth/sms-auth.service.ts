@@ -32,10 +32,11 @@ export class SmsAuthService {
   ) {}
 
   async start(phone: string, client: ClientInfo) {
+    const reviewOtp = this.playReviewOtp(phone);
     const demoMode = this.isDemoMode();
-    const credentials = demoMode ? null : this.usmsCredentials();
+    const credentials = demoMode || reviewOtp ? null : this.usmsCredentials();
     const now = new Date();
-    const code = String(randomInt(0, 100_000)).padStart(5, '0');
+    const code = reviewOtp ?? String(randomInt(0, 100_000)).padStart(5, '0');
     const challenge = await this.prisma.$transaction(async (tx) => {
       // Serialize per-phone quota checks so simultaneous requests cannot bypass the limit.
       // IS NULL forces PostgreSQL to run the void-returning lock function while returning a Prisma-safe boolean.
@@ -73,7 +74,11 @@ export class SmsAuthService {
         where: { id: challenge.id },
         data: { codeHash: this.codeHash(challenge.id, code) },
       });
-      const providerMessageId = demoMode ? 'local-demo' : await this.sendSms(credentials!, phone, code);
+      const providerMessageId = reviewOtp
+        ? 'play-review'
+        : demoMode
+          ? 'local-demo'
+          : await this.sendSms(credentials!, phone, code);
       const sentAt = new Date();
       await this.prisma.smsAuthChallenge.update({
         where: { id: challenge.id },
@@ -88,7 +93,9 @@ export class SmsAuthService {
         expiresAt: new Date(sentAt.getTime() + SMS_OTP_TTL_MS),
         maskedPhone: this.maskPhone(phone),
         resendAfterSec: Math.ceil(SMS_OTP_RESEND_COOLDOWN_MS / 1000),
-        ...(demoMode && { demoCode: code }),
+        codeLength: code.length,
+        ...(reviewOtp && { reviewLogin: true }),
+        ...(demoMode && !reviewOtp && { demoCode: code }),
       };
     } catch {
       await this.prisma.smsAuthChallenge.updateMany({
@@ -104,6 +111,7 @@ export class SmsAuthService {
       await tx.$queryRaw`SELECT "id" FROM "SmsAuthChallenge" WHERE "id" = ${challengeId} FOR UPDATE`;
       const challenge = await tx.smsAuthChallenge.findUnique({ where: { id: challengeId } });
       const now = new Date();
+      const reviewAccount = challenge?.providerMessageId === 'play-review';
       if (
         !challenge || !challenge.codeSentAt || challenge.consumedAt || challenge.failedAt ||
         challenge.codeExpiresAt <= now || challenge.attempts >= SMS_OTP_MAX_ATTEMPTS
@@ -126,11 +134,13 @@ export class SmsAuthService {
         user = await tx.user.create({
           data: {
             phone: challenge.phone,
-            fullName: NEW_CUSTOMER_NAME,
+            fullName: reviewAccount ? 'Formo' : NEW_CUSTOMER_NAME,
             role: Role.USER,
             passwordHash: await unusablePasswordHash(),
           },
         });
+      } else if (reviewAccount && user.fullName !== 'Formo' && user.role === Role.USER) {
+        user = await tx.user.update({ where: { id: user.id }, data: { fullName: 'Formo' } });
       }
       if (user.role !== Role.USER) return { error: 'staff' as const };
       if (!user.isActive) return { error: 'blocked' as const };
@@ -173,6 +183,14 @@ export class SmsAuthService {
       throw new ServiceUnavailableException('USMS_MODE qiymati live yoki demo bo‘lishi kerak');
     }
     return false;
+  }
+
+  /** Google Play reviewer account: explicitly enabled by server-only environment variables. */
+  private playReviewOtp(phone: string) {
+    const configuredPhone = this.config.get<string>('PLAY_REVIEW_PHONE')?.replace(/\D/g, '');
+    const otp = this.config.get<string>('PLAY_REVIEW_OTP')?.trim();
+    if (!configuredPhone || !otp || configuredPhone !== phone.replace(/\D/g, '')) return null;
+    return otp;
   }
 
   private async sendSms(credentials: ReturnType<SmsAuthService['usmsCredentials']>, phone: string, code: string) {

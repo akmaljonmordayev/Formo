@@ -14,8 +14,8 @@ export class SmsVerifyDto {
   @IsUUID('4', { message: "So'rov identifikatori noto'g'ri" })
   challengeId: string;
 
-  @ApiProperty({ example: '48213', description: 'SMS orqali yuborilgan 5 xonali kod' })
+  @ApiProperty({ example: '48213', description: 'SMS OTP: 5 xonali; Play review akkaunti: 6 xonali' })
   @IsString()
-  @Matches(/^\d{5}$/, { message: '5 xonali kodni kiriting' })
+  @Matches(/^\d{5,6}$/, { message: '5 yoki 6 xonali kodni kiriting' })
   code: string;
 }

@@ -24,8 +24,8 @@ export function formatCountdown(totalSeconds) {
 }
 
 /** Faqat raqamlar, 5 tagacha (paste qilingan "Kod: 48213" ham ishlaydi) */
-export function cleanCode(text) {
-  return String(text || '').replace(/\D/g, '').slice(0, TELEGRAM_CODE_LENGTH);
+export function cleanCode(text, maxLength = TELEGRAM_CODE_LENGTH) {
+  return String(text || '').replace(/\D/g, '').slice(0, maxLength);
 }
 
 /** Backend javobi kutilgan shaklda ekanini tekshiradi — aks holda Telegram ochilmaydi */

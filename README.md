@@ -81,9 +81,13 @@ Kodda: `import { auth, api } from './services/api'` → `auth.register(...)`, `a
 
 Sozlamalarni o'zgartirish (ixtiyoriy): ildizda `.env` yarating, masalan `SUPERADMIN_PASSWORD=...` yoki port band bo'lsa `FORMO_WEB_PORT=5174`, `FORMO_API_PORT=3002`, `FORMO_DB_PORT=5436`.
 
-## Mobil ilovada kirish (Telegram bot orqali)
+## Mobil ilovada kirish
 
-Mobil ilova endi SMS OTP ishlatmaydi — bu oqim kod bazasidan butunlay olib tashlangan. Mijozlar faqat Telegram bot (`formo_kit_bot`) orqali ro'yxatdan o'tadi/kiradi: ilova `POST /auth/telegram/start` va `POST /auth/telegram/verify` orqali backend bilan ishlaydi, haqiqiylik botning o'zida (kontakt ulashish yoki `/start` tokeni) serverda tasdiqlanadi.
+Mijozlar telefon raqamiga USMS orqali yuborilgan OTP bilan kiradi. Google Play tekshiruv akkaunti uchun quyidagi maxsus sozlama ishlatilishi mumkin.
+
+## Google Play tekshiruv akkaunti
+
+Tekshiruvchi uchun alohida SMSsiz akkaunt kerak bo'lsa, production backend sozlamalarida `PLAY_REVIEW_PHONE` (masalan `+998705207878`) va `PLAY_REVIEW_OTP` (6 xonali kod) ni ikkalasini ham kiriting. Bu raqamga SMS yuborilmaydi; faqat shu raqam va serverdagi kod qabul qilinadi, yangi mijoz akkaunti `Formo` nomi bilan ochiladi. Oddiy telefon raqamlari USMS OTP oqimida qoladi. Kodni mobil ilova kodiga yoki repoga yozmang; Play Console → App content → Sign-in details bo'limida tekshiruv ko'rsatmasi bilan bering.
 
 ## Testlar va CI
 
