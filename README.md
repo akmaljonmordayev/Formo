@@ -83,11 +83,11 @@ Sozlamalarni o'zgartirish (ixtiyoriy): ildizda `.env` yarating, masalan `SUPERAD
 
 ## Mobil ilovada kirish
 
-Mijozlar telefon raqamiga USMS orqali yuborilgan OTP bilan kiradi. Google Play tekshiruv akkaunti uchun quyidagi maxsus sozlama ishlatilishi mumkin.
+Mijozlar telefon raqamiga USMS orqali yuborilgan OTP bilan kiradi. Google Play va Apple App Store tekshiruvi uchun SMSsiz kiradigan alohida mobil akkaunt sozlanishi mumkin.
 
-## Google Play tekshiruv akkaunti
+## Google Play va App Store tekshiruv akkaunti
 
-Tekshiruvchi uchun alohida SMSsiz akkaunt kerak bo'lsa, production backend sozlamalarida `PLAY_REVIEW_PHONE` (masalan `+998705207878`) va `PLAY_REVIEW_OTP` (6 xonali kod) ni ikkalasini ham kiriting. Bu raqamga SMS yuborilmaydi; faqat shu raqam va serverdagi kod qabul qilinadi, yangi mijoz akkaunti `Formo` nomi bilan ochiladi. Oddiy telefon raqamlari USMS OTP oqimida qoladi. Kodni mobil ilova kodiga yoki repoga yozmang; Play Console → App content → Sign-in details bo'limida tekshiruv ko'rsatmasi bilan bering.
+Tekshiruv uchun production backend sozlamalarida `PLAY_REVIEW_PHONE` va `PLAY_REVIEW_OTP` ni kiriting. Mobil ilovada shu raqam kiritilganda 6 xonali OTP oynasi ochiladi, SMS yuborilmaydi, serverdagi kod qabul qilingach `USER` akkaunti `Formo` nomi bilan ochiladi. Oddiy telefon raqamlari USMS OTP oqimida qoladi. Shu raqam va kodni Google Play Console → App content → Sign-in details hamda App Store Connect → App Review Information bo'limlariga kiriting. Kodni ilova kodiga yoki repoga yozmang.
 
 ## Testlar va CI
 
