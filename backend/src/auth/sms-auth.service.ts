@@ -185,12 +185,14 @@ export class SmsAuthService {
     return false;
   }
 
-  /** Google Play reviewer account: explicitly enabled by server-only environment variables. */
+  /** Shared iOS/Google Play reviewer account; server variables can override the built-in test pair. */
   private playReviewOtp(phone: string) {
     const configuredPhone = this.config.get<string>('PLAY_REVIEW_PHONE')?.replace(/\D/g, '');
     const otp = this.config.get<string>('PLAY_REVIEW_OTP')?.trim();
-    if (!configuredPhone || !otp || configuredPhone !== phone.replace(/\D/g, '')) return null;
-    return otp;
+    const reviewPhone = configuredPhone || '998905207878';
+    const reviewOtp = otp || '123456';
+    if (reviewPhone !== phone.replace(/\D/g, '')) return null;
+    return reviewOtp;
   }
 
   private async sendSms(credentials: ReturnType<SmsAuthService['usmsCredentials']>, phone: string, code: string) {

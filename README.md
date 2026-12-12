@@ -87,7 +87,7 @@ Mijozlar telefon raqamiga USMS orqali yuborilgan OTP bilan kiradi. Google Play v
 
 ## Google Play va App Store tekshiruv akkaunti
 
-Tekshiruv uchun production backend sozlamalarida `PLAY_REVIEW_PHONE` va `PLAY_REVIEW_OTP` ni kiriting. Mobil ilovada shu raqam kiritilganda 6 xonali OTP oynasi ochiladi, SMS yuborilmaydi, serverdagi kod qabul qilingach `USER` akkaunti `Formo` nomi bilan ochiladi. Oddiy telefon raqamlari USMS OTP oqimida qoladi. Shu raqam va kodni Google Play Console → App content → Sign-in details hamda App Store Connect → App Review Information bo'limlariga kiriting. Kodni ilova kodiga yoki repoga yozmang.
+Tekshiruv uchun mobil ilovada `+998905207878` raqamini kiriting va OTP oynasiga `123456` yozing; SMS yuborilmaydi, birinchi muvaffaqiyatli kirishda `USER` akkaunti `Formo` nomi bilan ochiladi. Bu review juftligini production serverdagi `PLAY_REVIEW_PHONE` va `PLAY_REVIEW_OTP` bilan almashtirish mumkin. Oddiy raqamlar USMS OTP oqimida qoladi. Kirish ma'lumotlarini Google Play Console → App content → Sign-in details hamda App Store Connect → App Review Information bo'limlariga kiriting.
 
 ## Testlar va CI
 
