@@ -3,6 +3,8 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { fonts, themedPalette, themedStyles } from '../../constants/theme';
 
+export { fonts };
+
 /**
  * Kirish / ro'yxatdan o'tish ekranlari uchun umumiy bloklar — "Formo Prototip"
  * dizaynidagi o'lchamlar: orqaga 44×44 r14, tugma 56 r16, sarlavha 28/26 Unbounded.
